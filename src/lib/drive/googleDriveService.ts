@@ -3,7 +3,7 @@ import type { Credentials } from "google-auth-library";
 import fs from "fs";
 import path from "path";
 import { Readable } from "stream";
-import { DriveQueueItem } from "@/types/secretRoom";
+import { DriveQueueItem } from "./archiveQueue";
 
 const DATA_DIR = process.env.VERCEL
   ? path.join("/tmp", ".secret-room-db")

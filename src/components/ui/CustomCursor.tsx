@@ -86,28 +86,28 @@ export default function CustomCursor() {
         ref={dotRef}
         className="pointer-events-none fixed top-0 left-0 z-[9999] rounded-full transition-[width,height,background-color,box-shadow] duration-100"
         style={{
-          transform: `translate3d(${mousePos.current.x}px, ${mousePos.current.y}px, 0) translate(-50%, -50%)`,
+          transform: "translate3d(-100px, -100px, 0) translate(-50%, -50%)",
           width: isPointer ? "10px" : "6px",
           height: isPointer ? "10px" : "6px",
-          backgroundColor: isPointer ? "#fb7185" : "#f59e0b",
+          backgroundColor: isPointer ? "#D5A1A9" : "#E5C78A",
           boxShadow: isPointer
-            ? "0 0 12px rgba(244, 63, 94, 0.9)"
-            : "0 0 8px rgba(245, 158, 11, 0.8)",
+            ? "0 0 12px rgba(213, 161, 169, 0.9)"
+            : "0 0 8px rgba(229, 199, 138, 0.85)",
         }}
       />
 
       {/* Trailing Soft Halo */}
       <div
         ref={haloRef}
-        className="pointer-events-none fixed top-0 left-0 z-[9998] rounded-full border border-amber-400/40 transition-[width,height,background-color,border-color] duration-150"
+        className="pointer-events-none fixed top-0 left-0 z-[9998] rounded-full border border-[#C6A56A]/45 transition-[width,height,background-color,border-color] duration-150"
         style={{
-          transform: `translate3d(${trailPos.current.x}px, ${trailPos.current.y}px, 0) translate(-50%, -50%)`,
+          transform: "translate3d(-100px, -100px, 0) translate(-50%, -50%)",
           width: isPointer ? "34px" : "24px",
           height: isPointer ? "34px" : "24px",
           backgroundColor: isPointer
-            ? "rgba(244, 63, 94, 0.15)"
-            : "rgba(212, 175, 55, 0.08)",
-          boxShadow: "0 0 18px rgba(244, 63, 94, 0.25)",
+            ? "rgba(213, 161, 169, 0.14)"
+            : "rgba(198, 165, 106, 0.08)",
+          boxShadow: "0 0 18px rgba(198, 165, 106, 0.22)",
         }}
       />
     </>

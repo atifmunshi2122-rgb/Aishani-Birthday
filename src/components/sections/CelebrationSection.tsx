@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import confetti from "canvas-confetti";
-import { Flame, RefreshCw, ChevronDown, Sparkles } from "lucide-react";
+import { Flame, RefreshCw, ChevronDown, Sparkles, RotateCw } from "lucide-react";
 import { SITE_CONFIG } from "@/config/content";
 import { romanticAudio } from "@/lib/audio";
 import CinematicVideo from "@/components/ui/CinematicVideo";
@@ -19,6 +19,7 @@ export default function CelebrationSection() {
   const [forceCelebration, setForceCelebration] = useState(false);
   const [candlesBlown, setCandlesBlown] = useState(false);
   const [showLightBurst, setShowLightBurst] = useState(false);
+  const [cakeAngle, setCakeAngle] = useState(0);
 
   // Target date computation for Asia/Kolkata (UTC+5:30)
   useEffect(() => {
@@ -65,13 +66,29 @@ export default function CelebrationSection() {
         }, 300);
       }
 
-      // Grand celebratory confetti
+      // Grand celebratory confetti choreography
       confetti({
-        particleCount: 170,
-        spread: 95,
+        particleCount: 140,
+        spread: 90,
         origin: { y: 0.65 },
-        colors: ["#C6A56A", "#D5A1A9", "#F4EDE1", "#461426", "#ffffff"],
+        colors: ["#E5C78A", "#C6A56A", "#D5A1A9", "#F4EDE1", "#461426"],
       });
+      setTimeout(() => {
+        confetti({
+          particleCount: 70,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0.15, y: 0.7 },
+          colors: ["#E5C78A", "#F4EDE1", "#D5A1A9"],
+        });
+        confetti({
+          particleCount: 70,
+          angle: 120,
+          spread: 55,
+          origin: { x: 0.85, y: 0.7 },
+          colors: ["#E5C78A", "#F4EDE1", "#D5A1A9"],
+        });
+      }, 280);
 
       setTimeout(() => {
         setShowLightBurst(false);
@@ -122,9 +139,9 @@ export default function CelebrationSection() {
         </div>
       )}
 
-      {/* Warm Ambient Candlelight Spotlight */}
+      {/* Warm Ambient Candlelight Spotlight (Morphing Aurora Blob) */}
       <div
-        className="pointer-events-none absolute top-1/3 left-1/2 h-[750px] w-[750px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#C6A56A]/15 via-[#461426]/20 to-transparent blur-[160px]"
+        className="pointer-events-none absolute top-1/3 left-1/2 h-[750px] w-[750px] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-b from-[#C6A56A]/15 via-[#461426]/20 to-transparent blur-[160px] morph-aurora-blob"
         aria-hidden="true"
       />
 
@@ -136,11 +153,11 @@ export default function CelebrationSection() {
           </p>
 
           <h2 className="font-cormorant text-4xl sm:text-6xl md:text-7xl font-normal tracking-[0.05em] text-[#F4EDE1]">
-            Happy Birthday, My Beautiful Subhana
+            Happy Birthday, Aishani!
           </h2>
 
           <p className="mx-auto max-w-xl text-xs sm:text-sm font-sans font-light text-[#D5A1A9]/80 tracking-wide">
-            December 19th — The day the stars aligned to bring the sweetest soul into existence.
+            December 29th — Celebrating your special day and the light you bring into the world.
           </p>
         </div>
 
@@ -151,7 +168,7 @@ export default function CelebrationSection() {
               src="/videos/07-birthday-cake-presentation.mp4"
               poster="/videos/07-birthday-cake-presentation.jpg"
               aspectRatio="16/9"
-              caption="Tanvir Presents The Birthday Cake · Stop-Motion Film"
+              caption="The Birthday Cake Presentation · Stop-Motion Film"
               borderTreatment="none"
               rounded="lg"
               loop={true}
@@ -198,14 +215,14 @@ export default function CelebrationSection() {
               </div>
 
               <p className="text-[10px] font-serif uppercase tracking-[0.2em] text-[#C6A56A]/60 pt-2">
-                TARGET · 19 DECEMBER 2026 · 00:00:00 IST
+                TARGET · 29 DECEMBER 2026 · 00:00:00 IST
               </p>
             </div>
           ) : (
             <div className="space-y-4 py-6 animate-fade-in text-center">
               <span className="text-3xl text-[#C6A56A]">✦</span>
               <h3 className="font-cormorant text-3xl sm:text-5xl font-normal text-[#E5C78A] tracking-wide">
-                It Is Your Birthday, Subhana
+                Happy Birthday, Aishani!
               </h3>
               <p className="mx-auto max-w-xl text-sm font-sans font-light text-[#F4EDE1]/85 leading-relaxed">
                 {SITE_CONFIG.celebrationSection.celebrationArrivalText}
@@ -273,10 +290,13 @@ export default function CelebrationSection() {
               </p>
             </div>
 
-            {/* Clickable Cake Widget */}
+            {/* Clickable Cake Widget with Layered Candlelight & 3D Depth */}
             <div
               onClick={handleBlowCandles}
-              className="group relative cursor-pointer border border-[#C6A56A]/30 bg-[#180710]/80 p-4 transition-all duration-500 hover:border-[#C6A56A] rounded-xl shadow-lg flex flex-col items-center"
+              className="group relative cursor-pointer overflow-hidden border border-[#C6A56A]/35 bg-gradient-to-b from-[#1a0812]/90 via-[#15060E]/95 to-[#10090C] p-6 transition-all duration-500 hover:border-[#E5C78A]/80 rounded-xl shadow-[0_25px_60px_rgba(0,0,0,0.85)] flex flex-col items-center perspective-1000"
+              style={{
+                transform: `perspective(1000px) rotateY(${cakeAngle}deg)`,
+              }}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
@@ -284,46 +304,77 @@ export default function CelebrationSection() {
               }}
               aria-label="Click to blow out or light candles"
             >
+              {/* Warm Volumetric Candlelight Illumination */}
+              {!candlesBlown && (
+                <div
+                  className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 h-48 w-64 rounded-full bg-[radial-gradient(circle_at_center,rgba(229,199,138,0.28)_0%,rgba(213,161,169,0.1)_45%,transparent_75%)] blur-xl transition-opacity duration-700"
+                  aria-hidden="true"
+                />
+              )}
+
+              {/* Subtle Golden Sparkle Motes Above Candles */}
+              {!candlesBlown && (
+                <div className="pointer-events-none relative flex gap-8 mb-1 opacity-80" aria-hidden="true">
+                  <span className="h-1 w-1 rounded-full bg-[#E5C78A] animate-ping" />
+                  <span className="h-1 w-1 rounded-full bg-[#F4EDE1] animate-pulse" />
+                  <span className="h-1 w-1 rounded-full bg-[#E5C78A] animate-ping" />
+                </div>
+              )}
+
               {/* Candle Flames */}
-              <div className="flex gap-6 mb-1">
+              <div className="relative z-10 flex gap-6 mb-1">
                 {[0, 1, 2].map((idx) => (
                   <div key={idx} className="flex flex-col items-center">
                     {!candlesBlown ? (
                       <div className="relative flex flex-col items-center animate-flicker">
-                        <div className="h-5 w-2.5 rounded-full bg-gradient-to-t from-[#C6A56A] via-[#E5C78A] to-[#FFF9EB] shadow-[0_0_12px_rgba(198,165,106,0.9)]" />
-                        <Flame className="h-3 w-3 text-[#E5C78A] -mt-1" />
+                        <div className="absolute -inset-2 rounded-full bg-[#E5C78A]/35 blur-md" />
+                        <div className="relative h-5 w-2.5 rounded-full bg-gradient-to-t from-[#C6A56A] via-[#E5C78A] to-[#FFFDF5] shadow-[0_0_16px_rgba(229,199,138,0.95)]" />
+                        <Flame className="relative h-3 w-3 text-[#E5C78A] -mt-1" />
                       </div>
                     ) : (
                       <div className="h-6 w-3 flex flex-col items-center justify-end relative">
-                        {/* Elegant Smoke Wisp */}
-                        <span className="text-[11px] text-[#D5A1A9]/70 italic animate-smoke-rise font-serif">~</span>
+                        <span className="text-[11px] text-[#D5A1A9]/75 italic animate-smoke-rise font-serif">~</span>
                         <div className="h-1.5 w-1 bg-[#461426] rounded-full" />
                       </div>
                     )}
-                    <div className="h-6 w-2 bg-gradient-to-b from-[#F4EDE1] via-[#D5A1A9] to-[#C6A56A]" />
+                    <div className="h-6 w-2 rounded-t-sm bg-gradient-to-b from-[#F4EDE1] via-[#D5A1A9] to-[#C6A56A] shadow-inner" />
                   </div>
                 ))}
               </div>
 
-              {/* Cake Top Tier */}
-              <div className="h-10 w-32 bg-[#F4EDE1] border-t-2 border-[#C6A56A] flex items-center justify-around px-2">
+              {/* Cake Top Tier with Scalloped Gold Icing Trim */}
+              <div className="relative z-10 h-10 w-34 rounded-t-md bg-gradient-to-b from-[#FAF5EB] via-[#F4EDE1] to-[#E7D8C3] border-t-2 border-[#E5C78A] shadow-md flex items-center justify-around px-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#461426]" />
                 <span className="h-1.5 w-1.5 rounded-full bg-[#C6A56A]" />
                 <span className="h-1.5 w-1.5 rounded-full bg-[#461426]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C6A56A]" />
               </div>
               {/* Cake Middle Tier */}
-              <div className="h-10 w-44 bg-[#461426] border-t border-[#C6A56A]/50 flex items-center justify-center">
-                <span className="font-serif text-[10px] font-bold tracking-[0.25em] text-[#C6A56A] uppercase">
-                  SUBHANA
+              <div className="relative z-10 h-10 w-46 bg-gradient-to-b from-[#54192e] via-[#461426] to-[#340d1b] border-t border-[#E5C78A]/60 shadow-lg flex items-center justify-center">
+                <span className="font-serif text-[10px] font-bold tracking-[0.28em] text-[#E5C78A] uppercase drop-shadow-sm">
+                  AISHANI
                 </span>
               </div>
               {/* Cake Base */}
-              <div className="h-12 w-52 bg-[#210912] border-b-2 border-[#C6A56A] flex items-center justify-center">
-                <span className="text-[10px] font-serif tracking-[0.2em] text-[#E5C78A]">
-                  19 · 12 · 2026
+              <div className="relative z-10 h-12 w-56 bg-gradient-to-b from-[#2b0b18] via-[#210912] to-[#15050b] border-b-2 border-[#C6A56A] shadow-xl flex items-center justify-center">
+                <span className="text-[10px] font-serif tracking-[0.22em] text-[#E5C78A]">
+                  29 · 12 · 2026
                 </span>
               </div>
-              <div className="h-2.5 w-60 bg-gradient-to-r from-[#917237] via-[#C6A56A] to-[#917237] -mt-0.5" />
+              {/* Metallic Gold Cake Pedestal Plate */}
+              <div className="relative z-10 h-2.5 w-64 rounded-b-full metallic-gold-ribbon shadow-[0_8px_20px_rgba(0,0,0,0.8)] -mt-0.5" />
+            </div>
+
+            {/* 3D Cake Rotation Control */}
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+              <button
+                type="button"
+                onClick={() => setCakeAngle((prev) => (prev + 12) % 36 || -12)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#C6A56A]/40 bg-[#15060E] px-4 py-1.5 text-[11px] font-serif uppercase tracking-wider text-[#E5C78A] hover:border-[#E5C78A] cursor-pointer btn-magnetic-hover"
+              >
+                <RotateCw className="h-3 w-3" />
+                <span>Rotate 3D Cake</span>
+              </button>
             </div>
 
             <div className="space-y-4">
@@ -349,10 +400,10 @@ export default function CelebrationSection() {
                     </span>
                   </div>
                   <p className="font-cormorant text-base sm:text-lg text-[#F4EDE1] italic leading-snug">
-                    &ldquo;Your wish is whispered to the heavens, my love. May every star in the night sky conspire to make this year the sweetest of your life.&rdquo;
+                    &ldquo;Your wish is whispered to the stars, Aishani. May the year ahead bring you endless joy, peace, and everything you hope for.&rdquo;
                   </p>
                   <p className="text-[10px] font-sans text-[#D5A1A9]/80 uppercase tracking-widest pt-1">
-                    Blessed with eternal devotion · Tanvir ❤️
+                    With warm birthday wishes · {SITE_CONFIG.names.sender}
                   </p>
                 </div>
               )}

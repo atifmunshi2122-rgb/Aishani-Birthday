@@ -1,19 +1,40 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { ArrowDown, Sparkles, Heart } from "lucide-react";
 import confetti from "canvas-confetti";
 import { SITE_CONFIG } from "@/config/content";
 import { romanticAudio } from "@/lib/audio";
+import { LanguageCode, UI_TRANSLATIONS } from "@/lib/preferences";
 import CinematicVideo from "@/components/ui/CinematicVideo";
 
 interface WelcomeSectionProps {
   onEnter: () => void;
+  language?: LanguageCode;
 }
 
-export default function WelcomeSection({ onEnter }: WelcomeSectionProps) {
+export default function WelcomeSection({ onEnter, language = "en" }: WelcomeSectionProps) {
+  const t = UI_TRANSLATIONS[language];
   const [penguinInteractionActive, setPenguinInteractionActive] = useState(false);
   const [activePenguinNote, setActivePenguinNote] = useState<string | null>(null);
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!sectionRef.current) return;
+
+    const rect = sectionRef.current.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    setParallax({ x: nx * 8, y: ny * 6 });
+  };
+
+  const handlePointerLeave = () => {
+    setParallax({ x: 0, y: 0 });
+  };
 
   const handleEnterClick = () => {
     if (romanticAudio && !romanticAudio.getIsPlaying()) {
@@ -43,7 +64,10 @@ export default function WelcomeSection({ onEnter }: WelcomeSectionProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="welcome"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       className="relative min-h-screen w-full flex flex-col justify-between overflow-hidden bg-[#10090C] text-[#F4EDE1] px-4 sm:px-6 py-20 lg:py-24"
     >
       {/* Film Grain Texture */}
@@ -81,43 +105,48 @@ export default function WelcomeSection({ onEnter }: WelcomeSectionProps) {
       {/* Top Editorial Bar */}
       <div className="relative z-10 mx-auto max-w-7xl w-full flex flex-wrap items-center justify-between gap-2 border-b border-[#C6A56A]/20 pb-4">
         <span className="text-[10px] sm:text-xs font-serif uppercase tracking-[0.18em] sm:tracking-[0.3em] text-[#C6A56A]">
-          CHAPTER 02 · THE WORLD OF SUBHANA
+          CHAPTER 02 · THE WORLD OF AISHANI
         </span>
         <span className="text-[10px] font-sans tracking-[0.2em] uppercase text-[#D5A1A9]/70 hidden sm:inline">
           ORIGINAL 3D STOP-MOTION STORY
         </span>
         <span className="text-[10px] sm:text-xs font-serif uppercase tracking-[0.18em] sm:tracking-[0.3em] text-[#C6A56A]">
-          19 DECEMBER 2026
+          29 DECEMBER 2026
         </span>
       </div>
 
       {/* Main Campaign Hero Content — Asymmetrical Editorial Composition */}
       <div className="relative z-10 mx-auto max-w-7xl w-full my-auto py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         {/* Left Typography Block (6.5 cols on desktop) */}
-        <div className="lg:col-span-7 space-y-6 text-left">
+        <div
+          className="lg:col-span-7 space-y-6 text-left transition-transform duration-300 ease-out"
+          style={{
+            transform: `translate3d(${-parallax.x * 0.6}px, ${-parallax.y * 0.6}px, 0)`,
+          }}
+        >
           <p className="text-xs sm:text-sm font-serif uppercase tracking-[0.35em] text-[#C6A56A] flex items-center gap-3">
             <span className="h-[1px] w-8 bg-[#C6A56A]" />
-            <span>To The Most Beautiful Part Of My World</span>
+            <span>{SITE_CONFIG.welcomeSection.mainHeading}</span>
           </p>
 
           <h1 className="font-cormorant text-5xl sm:text-7xl lg:text-8xl xl:text-9xl font-normal tracking-[0.03em] leading-[0.98] text-[#F4EDE1]">
-            Happy Birthday, <br />
-            <span className="italic font-light text-transparent bg-clip-text bg-gradient-to-r from-[#F4EDE1] via-[#E5C78A] to-[#D5A1A9] drop-shadow-[0_4px_25px_rgba(198,165,106,0.3)]">
-              Subhana.
+            {t.happyBirthday} <br />
+            <span className="italic font-light foil-shimmer-gold drop-shadow-[0_4px_25px_rgba(198,165,106,0.38)]">
+              {language === "bn" ? "ঐশানী!" : "Aishani!"}
             </span>
           </h1>
 
           <p className="max-w-xl text-base sm:text-xl font-cormorant italic font-light text-[#F4EDE1]/85 leading-relaxed pt-2">
-            &ldquo;Today is all about you, your smile, your happiness, and all the quiet wonders you deserve in this lifetime.&rdquo;
+            &ldquo;{t.welcomeSubtitle}&rdquo;
           </p>
 
           {/* Action Row */}
           <div className="pt-6 flex flex-wrap items-center gap-4">
             <button
               onClick={handleEnterClick}
-              className="group inline-flex min-h-[48px] items-center gap-3 rounded-full border border-[#C6A56A] bg-gradient-to-r from-[#461426] via-[#2d0c18] to-[#210912] px-8 py-4 text-xs font-serif uppercase tracking-[0.25em] text-[#F4EDE1] shadow-[0_12px_35px_rgba(33,9,18,0.7)] transition-all duration-500 hover:border-[#E5C78A] hover:text-[#FFF9EB] hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C6A56A]"
+              className="group btn-magnetic-hover inline-flex min-h-[48px] items-center gap-3 rounded-full border border-[#C6A56A] bg-gradient-to-r from-[#461426] via-[#2d0c18] to-[#210912] px-8 py-4 text-xs font-serif uppercase tracking-[0.25em] text-[#F4EDE1] shadow-[0_12px_35px_rgba(33,9,18,0.7)] transition-all duration-500 hover:border-[#E5C78A] hover:text-[#FFF9EB] hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C6A56A]"
             >
-              <span>{SITE_CONFIG.welcomeSection.enterButtonText}</span>
+              <span>{t.enterWorld}</span>
               <ArrowDown className="h-4 w-4 text-[#C6A56A] transition-transform duration-300 group-hover:translate-y-1" />
             </button>
 
@@ -132,13 +161,18 @@ export default function WelcomeSection({ onEnter }: WelcomeSectionProps) {
         </div>
 
         {/* Right Column: Google Flow Stop-Motion Scene + Penguin Character Profiles */}
-        <div className="lg:col-span-5 flex flex-col items-center lg:items-end space-y-4">
+        <div
+          className="lg:col-span-5 flex flex-col items-center lg:items-end space-y-4 transition-transform duration-300 ease-out"
+          style={{
+            transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)`,
+          }}
+        >
           <div className="w-full max-w-sm sm:max-w-md">
             <CinematicVideo
               src="/videos/01-penguin-character-reference.mp4"
               poster="/videos/01-penguin-character-reference.jpg"
               aspectRatio="16/9"
-              caption="Tanvir &amp; Subhana · Google Flow 3D Stop-Motion"
+              caption="Atif &amp; Aishani · Birthday Stop-Motion"
               borderTreatment="editorial-plate"
               rounded="xl"
               loop={true}
@@ -153,7 +187,7 @@ export default function WelcomeSection({ onEnter }: WelcomeSectionProps) {
               <span>PENGUIN LOVE ATELIER</span>
             </div>
 
-            {/* PENGUIN CHARACTER VIGNETTE (Tanvir & Subhana Identifiers) */}
+            {/* PENGUIN CHARACTER VIGNETTE (Sender & Aishani Identifiers) */}
             <div className="mt-4 border border-[#C6A56A]/30 bg-[#16060F]/90 p-4 rounded-xl shadow-xl backdrop-blur-md space-y-3">
               <div className="flex items-center justify-between border-b border-[#C6A56A]/20 pb-2">
                 <span className="text-[10px] font-serif uppercase tracking-[0.25em] text-[#C6A56A] flex items-center gap-1.5">
@@ -166,20 +200,20 @@ export default function WelcomeSection({ onEnter }: WelcomeSectionProps) {
               </div>
 
               <div className="grid grid-cols-2 gap-2 sm:gap-3 text-left">
-                {/* Tanvir Penguin Card */}
+                {/* Sender Penguin Card */}
                 <div
-                  onMouseEnter={() => setActivePenguinNote("tanvir")}
+                  onMouseEnter={() => setActivePenguinNote("sender")}
                   onMouseLeave={() => setActivePenguinNote(null)}
-                  className="group/tanvir relative border border-[#C6A56A]/25 bg-[#210912]/80 p-2.5 sm:p-3 rounded-lg transition-all duration-300 hover:border-[#C6A56A] hover:bg-[#2e0c19] cursor-pointer"
+                  className="group/sender relative border border-[#C6A56A]/25 bg-[#210912]/80 p-2.5 sm:p-3 rounded-lg transition-all duration-300 hover:border-[#C6A56A] hover:bg-[#2e0c19] cursor-pointer"
                 >
                   <div className="flex items-center gap-2 mb-1.5">
                     <span className="text-xl animate-penguin-float inline-block">🐧</span>
                     <div>
                       <h4 className="font-serif text-xs text-[#F4EDE1] font-semibold leading-tight">
-                        Tanvir
+                        {SITE_CONFIG.names.sender}
                       </h4>
                       <span className="text-[8px] font-sans uppercase tracking-wider text-[#C6A56A]">
-                        Devoted Companion
+                        Older Brother (Dada)
                       </span>
                     </div>
                   </div>
@@ -195,20 +229,20 @@ export default function WelcomeSection({ onEnter }: WelcomeSectionProps) {
                   </ul>
                 </div>
 
-                {/* Subhana Penguin Card */}
+                {/* Aishani Penguin Card */}
                 <div
-                  onMouseEnter={() => setActivePenguinNote("subhana")}
+                  onMouseEnter={() => setActivePenguinNote("aishani")}
                   onMouseLeave={() => setActivePenguinNote(null)}
-                  className="group/subhana relative border border-[#C6A56A]/25 bg-[#210912]/80 p-3 rounded-lg transition-all duration-300 hover:border-[#D5A1A9] hover:bg-[#2e0c19] cursor-pointer"
+                  className="group/aishani relative border border-[#C6A56A]/25 bg-[#210912]/80 p-3 rounded-lg transition-all duration-300 hover:border-[#D5A1A9] hover:bg-[#2e0c19] cursor-pointer"
                 >
                   <div className="flex items-center gap-2 mb-1.5">
                     <span className="text-xl animate-penguin-tilt inline-block">🐧</span>
                     <div>
                       <h4 className="font-serif text-xs text-[#F4EDE1] font-semibold leading-tight">
-                        Subhana
+                        Aishani
                       </h4>
                       <span className="text-[8px] font-sans uppercase tracking-wider text-[#D5A1A9]">
-                        Birthday Princess
+                        Birthday Star
                       </span>
                     </div>
                   </div>
@@ -228,7 +262,7 @@ export default function WelcomeSection({ onEnter }: WelcomeSectionProps) {
               {/* Dynamic Greeting Feedback Banner */}
               {penguinInteractionActive && (
                 <div className="p-2 border border-[#C6A56A]/40 bg-[#461426]/70 rounded-md text-center text-[10px] font-serif italic text-[#F4EDE1] animate-fade-in">
-                  &ldquo;Tanvir and Subhana penguin cuddle closely, wishing you the happiest birthday in the universe! ❤️&rdquo;
+                  &ldquo;The birthday penguins celebrate together, wishing you the happiest birthday, Aishani! ❤️&rdquo;
                 </div>
               )}
             </div>
@@ -238,8 +272,8 @@ export default function WelcomeSection({ onEnter }: WelcomeSectionProps) {
 
       {/* Bottom Editorial Quote Line */}
       <div className="relative z-10 mx-auto max-w-7xl w-full flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4 text-center sm:text-left border-t border-[#C6A56A]/20 pt-4 text-[10px] font-serif uppercase tracking-[0.2em] sm:tracking-[0.25em] text-[#D5A1A9]/60">
-        <span>XIX · XII · MMXXVI</span>
-        <span className="italic font-light">Crafted With Devotion By Tanvir</span>
+        <span>XXIX · XII · MMXXVI</span>
+        <span className="italic font-light">Crafted With Best Wishes By {SITE_CONFIG.names.sender}</span>
         <span>SCROLL TO CELEBRATE ↓</span>
       </div>
     </section>

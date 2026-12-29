@@ -75,7 +75,7 @@ export default function HiddenMessages() {
           </div>
 
           <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl font-normal tracking-tight text-[#F4EDE1]">
-            Private Relics &amp; Hidden Whispers
+            Birthday Tokens &amp; Special Wishes
           </h2>
 
           <p className="mx-auto max-w-xl text-xs sm:text-sm md:text-base font-serif italic text-[#D5A1A9]/80 leading-relaxed px-4">
@@ -162,10 +162,10 @@ export default function HiddenMessages() {
         {discoveredIds.length === messages.length && (
           <div className="mx-auto max-w-xl border border-[#C6A56A]/50 bg-[#210912]/95 p-6 text-center shadow-2xl animate-fade-in space-y-2">
             <p className="font-serif text-base sm:text-lg text-[#F4EDE1] font-normal leading-relaxed">
-              &ldquo;Every secret whisper has now been unveiled, Subhana. Yet the greatest truth is not a hidden secret: my heart is unconditionally and eternally yours.&rdquo;
+              &ldquo;Every secret birthday wish has now been unveiled, Aishani. Wishing you the brightest year ahead!&rdquo;
             </p>
             <p className="font-handwriting text-xl text-[#C6A56A] pt-1">
-              With all my devotion, Tanvir
+              Warmly, {SITE_CONFIG.names.sender}
             </p>
           </div>
         )}
@@ -217,7 +217,7 @@ export default function HiddenMessages() {
             {/* Curatorial Seal Footer */}
             <div className="mt-6 flex items-center justify-center gap-2 text-xs font-serif text-[#D5A1A9]/80">
               <Sparkles className="h-3 w-3 text-[#C6A56A]" />
-              <span>Whispered in reverence by Tanvir</span>
+              <span>Written for Aishani by {SITE_CONFIG.names.sender}</span>
             </div>
           </div>
         </div>

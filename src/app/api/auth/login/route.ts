@@ -61,8 +61,8 @@ export async function POST(req: NextRequest) {
 
     const response = NextResponse.json({
       success: true,
-      message: "Welcome to your little world, Subhana!",
-      user: "Subhana",
+      message: "Welcome to Aishani's Birthday World!",
+      user: "Aishani",
     });
 
     // Set secure HTTP-only cookie

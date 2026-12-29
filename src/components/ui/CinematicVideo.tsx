@@ -53,7 +53,18 @@ export default function CinematicVideo({
   const [isLoaded, setIsLoaded] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const [isIntersecting, setIsIntersecting] = useState(false);
+
+  // Sync loaded/playing state if video was already buffered before React hydration
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.readyState >= 2) {
+      setIsLoaded(true);
+    }
+    if (!video.paused) {
+      setIsPlaying(true);
+    }
+  }, [src]);
 
   // IntersectionObserver for pausing offscreen videos
   useEffect(() => {
@@ -64,7 +75,6 @@ export default function CinematicVideo({
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          setIsIntersecting(entry.isIntersecting);
           const video = videoRef.current;
           if (!video) return;
 
@@ -149,12 +159,13 @@ export default function CinematicVideo({
       className={`group relative overflow-hidden bg-[#10090C] transition-all duration-500 ${aspectClass} ${borderClass} ${roundedClass} ${className}`}
     >
       {/* Poster Image while loading or on error */}
-      {poster && (!isLoaded || hasError) && (
+      {poster && (!isLoaded && !isPlaying || hasError) && (
         <div className="absolute inset-0 z-0">
           <Image
             src={poster}
             alt={caption || "Cinematic video preview"}
             fill
+            sizes="(max-width: 768px) 100vw, 700px"
             className="object-cover transition-opacity duration-700"
             priority={priority}
           />
@@ -172,8 +183,15 @@ export default function CinematicVideo({
           playsInline
           autoPlay={autoPlay}
           preload={priority ? "auto" : "metadata"}
+          onClick={showControls ? handleTogglePlay : undefined}
           onLoadedData={() => setIsLoaded(true)}
+          onCanPlay={() => setIsLoaded(true)}
+          onPlaying={() => {
+            setIsLoaded(true);
+            setIsPlaying(true);
+          }}
           onPlay={() => {
+            setIsLoaded(true);
             setIsPlaying(true);
             onPlay?.();
           }}
@@ -188,8 +206,8 @@ export default function CinematicVideo({
           }}
           onError={() => setHasError(true)}
           className={`h-full w-full object-cover transition-opacity duration-700 ${
-            isLoaded ? "opacity-100" : "opacity-0"
-          } ${videoClassName}`}
+            showControls ? "cursor-pointer" : ""
+          } ${isLoaded || isPlaying ? "opacity-100" : "opacity-0"} ${videoClassName}`}
         />
       ) : (
         /* Error Fallback */

@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
       `<html><body style="background:#130B20;color:#FF65A6;font-family:sans-serif;padding:40px;text-align:center;">
         <h2>Google Drive Authorization Cancelled</h2>
         <p>${error}</p>
-        <a href="/" style="color:#39DDE0;">Return to Secret Room</a>
+        <a href="/" style="color:#39DDE0;">Return to Birthday World</a>
       </body></html>`,
       { headers: { "Content-Type": "text/html" } }
     );
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
     return new NextResponse(
       `<html><body style="background:#130B20;color:#FF65A6;font-family:sans-serif;padding:40px;text-align:center;">
         <h2>Missing Authorization Code</h2>
-        <a href="/" style="color:#39DDE0;">Return to Secret Room</a>
+        <a href="/" style="color:#39DDE0;">Return to Birthday World</a>
       </body></html>`,
       { headers: { "Content-Type": "text/html" } }
     );
@@ -76,7 +76,7 @@ export async function GET(req: NextRequest) {
           <h2 style="color:#39DDE0;margin-top:0;font-size:24px;letter-spacing:1px;">Google Drive Connected!</h2>
           <p style="color:#D5A1A9;line-height:1.6;font-size:14px;">Your private cloud archive is now active. All couple memories, chat logs, voice notes, and game duels will sync automatically.</p>
           <div style="margin-top:24px;">
-            <a href="/" style="background:#39DDE0;color:#130B20;padding:10px 24px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:13px;display:inline-block;">Return to Secret Room</a>
+            <a href="/" style="background:#39DDE0;color:#130B20;padding:10px 24px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:13px;display:inline-block;">Return to Birthday World</a>
           </div>
           <p style="color:rgba(255,255,255,0.4);font-size:11px;margin-top:16px;">Redirecting automatically in 3 seconds...</p>
         </div>
@@ -91,7 +91,7 @@ export async function GET(req: NextRequest) {
       `<html><body style="background:#130B20;color:#FF65A6;font-family:sans-serif;padding:40px;text-align:center;">
         <h2>Failed to Link Google Drive</h2>
         <p>${message}</p>
-        <a href="/" style="color:#39DDE0;">Return to Secret Room</a>
+        <a href="/" style="color:#39DDE0;">Return to Birthday World</a>
       </body></html>`,
       { headers: { "Content-Type": "text/html" } }
     );

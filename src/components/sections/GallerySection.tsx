@@ -1,21 +1,21 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut, PlusCircle, Maximize2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut, PlusCircle, Maximize2, Film, LayoutGrid } from "lucide-react";
 import { SITE_CONFIG, GalleryPhoto } from "@/config/content";
+import CinematicVideo from "@/components/ui/CinematicVideo";
 
 function EditorialPlate({
   photo,
   index,
-  total,
   className = "",
   aspectClass = "aspect-[4/5]",
   onClick,
 }: {
   photo: GalleryPhoto;
   index: number;
-  total: number;
   className?: string;
   aspectClass?: string;
   onClick: () => void;
@@ -29,6 +29,7 @@ function EditorialPlate({
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
+    if (typeof window !== "undefined" && !window.matchMedia("(pointer: fine)").matches) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -39,7 +40,7 @@ function EditorialPlate({
     const rotateY = ((x - centerX) / centerX) * 5;
 
     setTransformStyle(
-      `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.015, 1.015, 1.015)`
+      `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`
     );
   };
 
@@ -74,16 +75,17 @@ function EditorialPlate({
         {/* Roman Plate Inscription Badge */}
         <div className="mb-2 flex items-center justify-between px-1 text-[9px] sm:text-[10px] tracking-[0.25em] text-[#C6A56A]/80 uppercase font-sans">
           <span>PLATE {roman}</span>
-          <span>{photo.tag || "ETERNAL"}</span>
+          <span>{photo.tag || "MEMORY"}</span>
         </div>
 
         {/* Artwork Image Container */}
-        <div className={`relative ${aspectClass} w-full overflow-hidden bg-black`}>
+        <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#0D0408]`}>
           <Image
             src={photo.url}
             alt={photo.title}
             fill
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            unoptimized
+            className="object-contain"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             loading="lazy"
           />
@@ -103,21 +105,30 @@ function EditorialPlate({
           </div>
         </div>
 
-        {/* Exhibition Plaque Below Artwork */}
-        <div className="pt-3 pb-1 text-left">
-          <div className="flex items-baseline justify-between gap-2 border-b border-[#C6A56A]/15 pb-1.5">
-            <h3 className="font-serif text-base sm:text-lg text-[#F4EDE1] group-hover:text-[#C6A56A] transition-colors">
+        {/* Exhibition Plaque Below Artwork — Polaroid-Inspired Ivory Strip */}
+        <div className="mt-3 rounded-sm bg-[#F4EDE1] px-3.5 py-3 text-left text-[#210912] shadow-inner">
+          <div className="flex items-baseline justify-between gap-2 border-b border-[#C6A56A]/35 pb-1.5">
+            <h3 className="font-serif text-base sm:text-lg text-[#210912] group-hover:text-[#461426] transition-colors">
               {photo.title}
             </h3>
-            {photo.date && (
-              <span className="text-[10px] sm:text-[11px] tracking-widest text-[#D5A1A9]/70 font-sans uppercase">
-                {photo.date}
-              </span>
-            )}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {photo.isPlaceholder && (
+                <span className="rounded-sm border border-[#461426]/30 bg-[#461426]/10 px-1.5 py-0.5 text-[8px] font-sans font-semibold uppercase tracking-widest text-[#461426]">
+                  Placeholder
+                </span>
+              )}
+              {photo.date && (
+                <span className="text-[10px] sm:text-[11px] tracking-widest text-[#461426]/75 font-sans uppercase">
+                  {photo.date}
+                </span>
+              )}
+            </div>
           </div>
-          <p className="mt-2 text-xs sm:text-[13px] text-[#F4EDE1]/70 font-serif italic line-clamp-2 leading-relaxed">
-            &ldquo;{photo.caption}&rdquo;
-          </p>
+          {photo.caption && (
+            <p className="mt-2 text-xs sm:text-[13px] text-[#210912]/80 font-serif italic line-clamp-2 leading-relaxed">
+              &ldquo;{photo.caption}&rdquo;
+            </p>
+          )}
         </div>
       </div>
     </div>
@@ -125,7 +136,17 @@ function EditorialPlate({
 }
 
 export default function GallerySection() {
-  const [photos] = useState<GalleryPhoto[]>(SITE_CONFIG.gallery.photos);
+  const allPhotos = SITE_CONFIG.gallery.photos;
+  const categories = SITE_CONFIG.gallery.categories || ["All"];
+  const [activeCategory, setActiveCategory] = useState<string>("All");
+  const [viewMode, setViewMode] = useState<"grid" | "filmstrip">("grid");
+  const photos = useMemo(
+    () =>
+      activeCategory === "All"
+        ? allPhotos
+        : allPhotos.filter((p) => p.category === activeCategory),
+    [activeCategory, allPhotos]
+  );
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [showHowToAdd, setShowHowToAdd] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
@@ -133,17 +154,17 @@ export default function GallerySection() {
 
   const activePhoto = selectedIndex !== null ? photos[selectedIndex] : null;
 
-  const handleNext = useCallback(() => {
+  const handleNext = () => {
     if (selectedIndex === null) return;
     setIsZoomed(false);
     setSelectedIndex((prev) => (prev !== null ? (prev + 1) % photos.length : 0));
-  }, [selectedIndex, photos.length]);
+  };
 
-  const handlePrev = useCallback(() => {
+  const handlePrev = () => {
     if (selectedIndex === null) return;
     setIsZoomed(false);
     setSelectedIndex((prev) => (prev !== null ? (prev - 1 + photos.length) % photos.length : 0));
-  }, [selectedIndex, photos.length]);
+  };
 
   const handleClose = () => {
     setSelectedIndex(null);
@@ -152,16 +173,23 @@ export default function GallerySection() {
 
   // Keyboard navigation
   useEffect(() => {
+    if (selectedIndex === null) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedIndex === null) return;
-      if (e.key === "Escape") handleClose();
-      if (e.key === "ArrowRight") handleNext();
-      if (e.key === "ArrowLeft") handlePrev();
+      if (e.key === "Escape") {
+        setSelectedIndex(null);
+        setIsZoomed(false);
+      } else if (e.key === "ArrowRight") {
+        setIsZoomed(false);
+        setSelectedIndex((prev) => (prev !== null ? (prev + 1) % photos.length : 0));
+      } else if (e.key === "ArrowLeft") {
+        setIsZoomed(false);
+        setSelectedIndex((prev) => (prev !== null ? (prev - 1 + photos.length) % photos.length : 0));
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedIndex, handleNext, handlePrev]);
+  }, [selectedIndex, photos.length]);
 
   // Touch swipe handling for mobile
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -204,14 +232,71 @@ export default function GallerySection() {
           </div>
 
           <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl font-normal tracking-tight text-[#F4EDE1]">
-            Moments &amp; Memories of You
+            {SITE_CONFIG.gallery.title}
           </h2>
 
           <p className="mx-auto max-w-2xl text-xs sm:text-sm md:text-base font-serif italic text-[#D5A1A9]/80 leading-relaxed px-4">
-            &ldquo;Every photograph is an heirloom of gentle radiance. A quiet testament to the grace, laughter, and light you bring into every room you step into.&rdquo;
+            &ldquo;{SITE_CONFIG.gallery.subtitle}&rdquo;
           </p>
 
           <div className="mx-auto h-[1px] w-24 bg-gradient-to-r from-transparent via-[#C6A56A]/50 to-transparent" />
+
+          {/* Category Filter Pills & View Mode Toggle */}
+          {allPhotos.length > 0 && (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
+              {categories.length > 1 && (
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        setActiveCategory(cat);
+                        setSelectedIndex(null);
+                      }}
+                      className={`rounded-full px-4 py-1.5 text-[11px] font-serif uppercase tracking-[0.18em] transition-all cursor-pointer ${
+                        activeCategory === cat
+                          ? "border border-[#C6A56A] bg-[#461426] text-[#F4EDE1] shadow-[0_0_15px_rgba(198,165,106,0.25)]"
+                          : "border border-[#C6A56A]/25 bg-[#15060E]/80 text-[#D5A1A9]/80 hover:border-[#C6A56A]/60 hover:text-[#F4EDE1]"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Grid vs Film-Strip View Toggle */}
+              <div className="inline-flex items-center rounded-full border border-[#C6A56A]/35 bg-[#15060E] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("grid")}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-serif uppercase tracking-wider transition-colors cursor-pointer ${
+                    viewMode === "grid"
+                      ? "bg-[#C6A56A] text-[#10090C] font-semibold"
+                      : "text-[#D5A1A9]/80 hover:text-[#F4EDE1]"
+                  }`}
+                  aria-label="Editorial Grid View"
+                >
+                  <LayoutGrid className="h-3 w-3" />
+                  <span>Editorial</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("filmstrip")}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-serif uppercase tracking-wider transition-colors cursor-pointer ${
+                    viewMode === "filmstrip"
+                      ? "bg-[#C6A56A] text-[#10090C] font-semibold"
+                      : "text-[#D5A1A9]/80 hover:text-[#F4EDE1]"
+                  }`}
+                  aria-label="Cinema Film-Strip View"
+                >
+                  <Film className="h-3 w-3" />
+                  <span>Film Strip</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* ZERO PHOTOS CASE */}
@@ -234,79 +319,161 @@ export default function GallerySection() {
           </div>
         )}
 
+        {/* FILM-STRIP PRESENTATION MODE */}
+        {photos.length > 0 && viewMode === "filmstrip" && (
+          <div className="relative border-y border-[#C6A56A]/40 bg-[#0B0408] py-4 shadow-[0_25px_70px_rgba(0,0,0,0.9)]">
+            {/* Top Sprocket Perforations */}
+            <div className="mb-3 flex justify-between gap-2 overflow-hidden px-3 opacity-60" aria-hidden="true">
+              {Array.from({ length: 24 }).map((_, i) => (
+                <span key={`top-${i}`} className="h-2.5 w-4 shrink-0 rounded-[2px] border border-[#C6A56A]/40 bg-[#15060E]" />
+              ))}
+            </div>
+
+            <div className="flex gap-5 overflow-x-auto px-4 sm:px-8 pb-2 snap-x snap-mandatory">
+              {photos.map((photo, idx) => (
+                <div
+                  key={photo.id}
+                  onClick={() => setSelectedIndex(idx)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") setSelectedIndex(idx);
+                  }}
+                  aria-label={`Film frame ${idx + 1}: ${photo.title}`}
+                  className="group relative w-64 sm:w-72 shrink-0 snap-center cursor-pointer border border-[#C6A56A]/35 bg-[#15060E] p-3 transition-all duration-300 hover:border-[#E5C78A] hover:-translate-y-1"
+                >
+                  <div className="mb-2 flex items-center justify-between text-[9px] font-mono tracking-[0.25em] text-[#C6A56A]">
+                    <span>FRAME {String(idx + 1).padStart(2, "0")}</span>
+                    <span>{photo.category.toUpperCase()}</span>
+                  </div>
+                  <div
+                    className={`relative ${
+                      photo.aspect === "portrait" ? "aspect-[3/4]" : "aspect-square"
+                    } w-full overflow-hidden bg-[#0D0408]`}
+                  >
+                    <Image
+                      src={photo.url}
+                      alt={photo.title}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 256px, 288px"
+                      className="object-contain"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="mt-2.5 border-t border-[#C6A56A]/20 pt-2 text-left">
+                    <p className="font-serif text-sm text-[#F4EDE1] truncate">{photo.title}</p>
+                    {photo.caption && (
+                      <p className="mt-0.5 text-[11px] font-serif italic text-[#D5A1A9]/75 line-clamp-1">
+                        &ldquo;{photo.caption}&rdquo;
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Bottom Sprocket Perforations */}
+            <div className="mt-3 flex justify-between gap-2 overflow-hidden px-3 opacity-60" aria-hidden="true">
+              {Array.from({ length: 24 }).map((_, i) => (
+                <span key={`bot-${i}`} className="h-2.5 w-4 shrink-0 rounded-[2px] border border-[#C6A56A]/40 bg-[#15060E]" />
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* SINGLE PHOTO CASE */}
-        {photos.length === 1 && (
+        {photos.length === 1 && viewMode === "grid" && (
           <div className="mx-auto max-w-md">
             <EditorialPlate
               photo={photos[0]}
               index={0}
-              total={1}
+              aspectClass={photos[0].aspect === "portrait" ? "aspect-[3/4]" : "aspect-square"}
               onClick={() => setSelectedIndex(0)}
             />
           </div>
         )}
 
-        {/* MULTIPLE PHOTOS CASE — ASYMMETRIC EDITORIAL SPREAD */}
-        {photos.length > 1 && (
+        {/* MULTIPLE PHOTOS CASE — ASYMMETRIC EDITORIAL SPREAD (EXACT ASPECT RATIOS) */}
+        {photos.length > 1 && viewMode === "grid" && (
           <div className="space-y-6 sm:space-y-8">
-            {/* Row 1: Featured Asymmetric Duo (Hero Landscape + Intimate Portrait) */}
+            {/* Row 1: Featured Duo */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start">
               {photos[0] && (
-                <div className="md:col-span-7">
+                <div className="md:col-span-6">
                   <EditorialPlate
                     photo={photos[0]}
                     index={0}
-                    total={photos.length}
-                    aspectClass="aspect-[16/10] sm:aspect-[16/11]"
+                    aspectClass={photos[0].aspect === "portrait" ? "aspect-[3/4]" : "aspect-square"}
                     onClick={() => setSelectedIndex(0)}
                   />
                 </div>
               )}
               {photos[1] && (
-                <div className="md:col-span-5 md:pt-8">
+                <div className="md:col-span-6">
                   <EditorialPlate
                     photo={photos[1]}
                     index={1}
-                    total={photos.length}
-                    aspectClass="aspect-[4/5]"
+                    aspectClass={photos[1].aspect === "portrait" ? "aspect-[3/4]" : "aspect-square"}
                     onClick={() => setSelectedIndex(1)}
                   />
                 </div>
               )}
             </div>
 
-            {/* Row 2: Triptych Balance (3-Column Editorial Grid for Plates III, IV, V) */}
+            {/* Row 2: Triptych Balance (Plates III, IV, V) */}
             {photos.length > 2 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
                 {photos.slice(2, 5).map((photo, idx) => (
                   <EditorialPlate
                     key={photo.id}
                     photo={photo}
                     index={idx + 2}
-                    total={photos.length}
-                    aspectClass="aspect-[4/5]"
+                    aspectClass={photo.aspect === "portrait" ? "aspect-[3/4]" : "aspect-square"}
                     onClick={() => setSelectedIndex(idx + 2)}
                   />
                 ))}
               </div>
             )}
 
-            {/* Row 3: Grand Finale Wide Plate for Plate VI (or subsequent) */}
+            {/* Row 3: Additional Plates (Plates VI+) */}
             {photos.length > 5 && (
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8">
-                <div className="md:col-span-8 md:col-start-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
+                {photos.slice(5).map((photo, idx) => (
                   <EditorialPlate
-                    photo={photos[5]}
-                    index={5}
-                    total={photos.length}
-                    aspectClass="aspect-[16/9] sm:aspect-[21/9]"
-                    onClick={() => setSelectedIndex(5)}
+                    key={photo.id}
+                    photo={photo}
+                    index={idx + 5}
+                    aspectClass={photo.aspect === "portrait" ? "aspect-[3/4]" : "aspect-square"}
+                    onClick={() => setSelectedIndex(idx + 5)}
                   />
-                </div>
+                ))}
               </div>
             )}
           </div>
         )}
+
+        {/* Featured Video Memory */}
+        <div className="mx-auto max-w-3xl pt-4">
+          <div className="border border-[#C6A56A]/30 bg-[#15060E] p-3 sm:p-4 shadow-[0_20px_50px_rgba(0,0,0,0.75)]">
+            <div className="mb-2 flex items-center justify-between px-1 text-[10px] font-sans uppercase tracking-[0.25em] text-[#C6A56A]">
+              <span>VIDEO MEMORY</span>
+              <span>AISHANI · 29 DECEMBER 2026</span>
+            </div>
+            <CinematicVideo
+              src="/videos/aishani-clip-01.mp4"
+              poster="/videos/aishani-clip-01.jpg"
+              aspectRatio="16/9"
+              caption="Aishani · Birthday Video Memory"
+              borderTreatment="none"
+              rounded="none"
+              loop={true}
+              autoPlay={false}
+              muted={false}
+              showControls={true}
+            />
+          </div>
+        </div>
 
         {/* Private Curation Guidance Note */}
         <div className="pt-6 text-center">
@@ -321,11 +488,11 @@ export default function GallerySection() {
           {showHowToAdd && (
             <div className="mx-auto mt-4 max-w-lg border border-[#C6A56A]/30 bg-[#15060E]/95 p-5 text-left text-xs text-[#F4EDE1]/80 font-sans shadow-2xl backdrop-blur-md space-y-2">
               <h4 className="font-serif font-normal text-[#C6A56A] text-sm tracking-wide">
-                Curating Personal Photographs for Subhana:
+                Curating Personal Photographs for Aishani:
               </h4>
               <p className="leading-relaxed">
                 1. Place your personal images in <code className="text-[#C6A56A]">/public/photos/</code> (e.g.,{" "}
-                <code className="text-[#C6A56A]">subhana_portrait.jpg</code>).
+                <code className="text-[#C6A56A]">aishani_portrait.jpg</code>).
               </p>
               <p className="leading-relaxed">
                 2. In <code className="text-[#C6A56A]">src/config/content.ts</code>, update the{" "}
@@ -339,17 +506,19 @@ export default function GallerySection() {
         </div>
       </div>
 
-      {/* PRIVATE VIEWING SALON LIGHTBOX */}
-      {activePhoto && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#070205]/95 p-3 sm:p-6 backdrop-blur-3xl animate-fade-in"
-          onClick={handleClose}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Private salon plate preview"
-        >
+      {/* PRIVATE VIEWING SALON LIGHTBOX (Portaled to document.body so fixed inset-0 always covers viewport) */}
+      {activePhoto &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#070205]/95 p-3 sm:p-6 backdrop-blur-3xl animate-fade-in"
+            onClick={handleClose}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Private salon plate preview"
+          >
           {/* Curatorial Ambient Top Light */}
           <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-96 w-96 rounded-full bg-[#C6A56A]/10 blur-[100px]" />
 
@@ -412,20 +581,27 @@ export default function GallerySection() {
               </span>
             </div>
 
-            {/* Artwork Container with Zoom */}
+            {/* Artwork Container with Smooth Transition & Full-Resolution Zoom */}
             <div
-              className={`relative h-[55vh] sm:h-[60vh] max-h-[600px] w-full bg-black overflow-hidden transition-transform duration-300 ${
-                isZoomed ? "scale-125 cursor-zoom-out" : "cursor-zoom-in"
+              key={activePhoto.id}
+              className={`relative h-[62vh] sm:h-[72vh] max-h-[820px] w-full bg-black overflow-hidden ${
+                isZoomed ? "cursor-zoom-out" : "cursor-zoom-in"
               }`}
               onClick={() => setIsZoomed(!isZoomed)}
             >
-              <Image
-                src={activePhoto.url}
-                alt={activePhoto.title}
-                fill
-                className="object-contain"
-                priority
-              />
+              <div
+                className="relative h-full w-full transition-transform duration-300 ease-out"
+                style={{ transform: isZoomed ? "scale(1.4)" : "scale(1)" }}
+              >
+                <Image
+                  src={activePhoto.url}
+                  alt={activePhoto.title}
+                  fill
+                  unoptimized
+                  className="object-contain"
+                  priority
+                />
+              </div>
             </div>
 
             {/* Curatorial Plaque */}
@@ -452,7 +628,8 @@ export default function GallerySection() {
               </p>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );

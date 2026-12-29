@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Feather, X, Eye, Sparkles, FolderArchive, ArrowRight } from "lucide-react";
+import { Feather, X, Eye, FolderArchive, ArrowRight } from "lucide-react";
 import confetti from "canvas-confetti";
 import { SITE_CONFIG } from "@/config/content";
 import { romanticAudio } from "@/lib/audio";
@@ -9,6 +9,7 @@ import CinematicVideo from "@/components/ui/CinematicVideo";
 
 export default function LoveLetterSection() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isFlapOpening, setIsFlapOpening] = useState(false);
   const [isDelivering, setIsDelivering] = useState(false);
   const [displayedParagraphs, setDisplayedParagraphs] = useState<string[]>([]);
   const [currentParagraphIndex, setCurrentParagraphIndex] = useState(0);
@@ -19,8 +20,8 @@ export default function LoveLetterSection() {
   const fullParagraphs = letter.paragraphs;
 
   const handleOpenEnvelope = () => {
-    if (!isOpen && !isDelivering) {
-      setIsDelivering(true);
+    if (!isOpen && !isDelivering && !isFlapOpening) {
+      setIsFlapOpening(true);
 
       // Play soft wax seal break sound effect
       if (romanticAudio) {
@@ -35,10 +36,16 @@ export default function LoveLetterSection() {
         colors: ["#C6A56A", "#D5A1A9", "#F4EDE1", "#461426"],
       });
 
+      // Animate flap open before transitioning to delivery clip
+      setTimeout(() => {
+        setIsFlapOpening(false);
+        setIsDelivering(true);
+      }, 650);
+
       // Automatically transition to the actual letter after delivery clip
       setTimeout(() => {
         handleProceedToLetter();
-      }, 5000);
+      }, 5600);
     }
   };
 
@@ -77,8 +84,8 @@ export default function LoveLetterSection() {
     if (!isOpen || isTypingComplete) return;
 
     if (currentParagraphIndex >= fullParagraphs.length) {
-      setIsTypingComplete(true);
-      return;
+      const doneTimer = setTimeout(() => setIsTypingComplete(true), 0);
+      return () => clearTimeout(doneTimer);
     }
 
     const currentTarget = fullParagraphs[currentParagraphIndex];
@@ -123,11 +130,11 @@ export default function LoveLetterSection() {
             <span className="text-[#C6A56A]/40">·</span>
             <span>CHAPTER 06</span>
             <span className="text-[#C6A56A]/40">·</span>
-            <span>FROM TANVIR&apos;S HEART</span>
+            <span>FROM {SITE_CONFIG.names.sender}</span>
           </div>
 
           <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl font-normal tracking-tight text-[#F4EDE1]">
-            A Letter From Tanvir
+            {letter.envelopeTitle}
           </h2>
 
           <p className="mx-auto max-w-xl text-xs sm:text-sm md:text-base font-serif italic text-[#D5A1A9]/80 leading-relaxed px-4">
@@ -153,15 +160,17 @@ export default function LoveLetterSection() {
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") handleOpenEnvelope();
               }}
-              aria-label="Click to break wax seal and open Tanvir's letter"
+              aria-label="Click to break wax seal and open Aishani's birthday letter"
             >
-              {/* Folio Outer Body */}
-              <div className="relative h-72 sm:h-88 w-full overflow-hidden border border-[#C6A56A]/40 bg-gradient-to-b from-[#210912] via-[#461426] to-[#15060E] shadow-[0_25px_60px_rgba(0,0,0,0.85)]">
-                {/* Triangular Folio Flap */}
+              {/* Folio Outer Body with 3D Perspective */}
+              <div className="relative h-72 sm:h-88 w-full overflow-hidden border border-[#C6A56A]/45 bg-gradient-to-b from-[#250a14] via-[#461426] to-[#15060E] shadow-[0_30px_70px_rgba(0,0,0,0.9)] perspective-1000">
+                {/* Triangular 3D Folio Flap with Realistic Rotation */}
                 <div
-                  className="absolute top-0 left-0 right-0 h-40 sm:h-48 bg-gradient-to-b from-[#461426] to-[#210912] shadow-2xl border-b border-[#C6A56A]/30 transition-transform duration-500"
+                  className="absolute top-0 left-0 right-0 h-40 sm:h-48 origin-top bg-gradient-to-b from-[#54192e] via-[#461426] to-[#210912] shadow-2xl border-b border-[#E5C78A]/40 transition-all duration-700 ease-out"
                   style={{
                     clipPath: "polygon(0 0, 100% 0, 50% 100%)",
+                    transform: isFlapOpening ? "rotateX(-165deg)" : "rotateX(0deg)",
+                    opacity: isFlapOpening ? 0.15 : 1,
                   }}
                 />
 
@@ -175,7 +184,7 @@ export default function LoveLetterSection() {
                 <div className="absolute top-32 sm:top-40 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full border-2 border-[#C6A56A] bg-gradient-to-br from-[#72152b] via-[#461426] to-[#210912] shadow-[0_0_35px_rgba(198,165,106,0.35)] transition-transform duration-500 group-hover:scale-110">
                   <div className="flex flex-col items-center justify-center text-center">
                     <span className="font-serif text-base sm:text-lg font-bold tracking-widest text-[#F4EDE1]">
-                      T &amp; S
+                      A
                     </span>
                     <span className="text-[8px] sm:text-[9px] font-sans tracking-[0.25em] text-[#C6A56A] uppercase mt-0.5">
                       BREAK SEAL
@@ -186,7 +195,7 @@ export default function LoveLetterSection() {
                 {/* Folio Bottom Inscription */}
                 <div className="absolute bottom-6 sm:bottom-7 left-0 right-0 text-center space-y-1 px-4">
                   <p className="font-serif text-base sm:text-xl text-[#F4EDE1] tracking-wide font-normal">
-                    To My Beloved Subhana
+                    For Aishani
                   </p>
                   <p className="text-[10px] sm:text-[11px] text-[#C6A56A]/80 font-sans tracking-widest uppercase">
                     Touch the seal to deliver the private letter
@@ -201,7 +210,7 @@ export default function LoveLetterSection() {
             <div className="relative mx-auto w-full max-w-lg space-y-4 animate-fade-in border border-[#C6A56A]/40 bg-[#15060E] p-4 sm:p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-[#C6A56A]/20 pb-2 text-[10px] font-serif uppercase tracking-[0.25em] text-[#C6A56A]">
                 <span>DELIVERY IN PROGRESS · 06</span>
-                <span>HAND-CARRIED TO SUBHANA</span>
+                <span>HAND-CARRIED TO AISHANI</span>
               </div>
 
               <div className="relative overflow-hidden rounded-lg">
@@ -221,7 +230,7 @@ export default function LoveLetterSection() {
 
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
                 <p className="text-xs font-serif italic text-[#D5A1A9]">
-                  Delivering Tanvir&apos;s handwritten letter...
+                  Delivering your birthday letter...
                 </p>
                 <button
                   onClick={handleProceedToLetter}
@@ -237,10 +246,11 @@ export default function LoveLetterSection() {
           {/* STATE 3: OPENED COTTON RAG MANUSCRIPT */}
           {isOpen && (
             <div
-              className="relative mx-auto w-full border border-[#C6A56A]/50 bg-[#F4EDE1] p-5 sm:p-14 text-left text-[#210912] shadow-[0_30px_90px_rgba(0,0,0,0.9)] animate-fade-in transition-all duration-700"
+              className="relative mx-auto w-full border border-[#C6A56A]/55 bg-[#F4EDE1] p-5 sm:p-14 text-left text-[#210912] shadow-[0_35px_100px_rgba(0,0,0,0.92)] animate-fade-in transition-all duration-700"
               style={{
-                backgroundImage: "radial-gradient(#C6A56A 0.5px, transparent 0.5px)",
-                backgroundSize: "24px 24px",
+                backgroundImage:
+                  "url('/editorial/paper-texture.svg'), radial-gradient(#C6A56A 0.45px, transparent 0.45px)",
+                backgroundSize: "cover, 24px 24px",
               }}
             >
               {/* Inner Deckle Edge Inset Hairline */}
@@ -294,19 +304,27 @@ export default function LoveLetterSection() {
                 ))}
               </div>
 
-              {/* Signoff & Signature */}
+              {/* Special Birthday Wish Highlight + Signoff & Signature */}
               {(isTypingComplete || currentParagraphIndex >= fullParagraphs.length - 1) && (
-                <div className="relative z-10 mt-10 sm:mt-12 border-t border-[#210912]/15 pt-6 text-right animate-fade-in">
-                  <p className="font-serif text-sm sm:text-base text-[#461426] italic">
-                    {letter.closing}
-                  </p>
-                  <p className="font-handwriting text-3xl sm:text-5xl text-[#210912] font-bold mt-2">
-                    {letter.signature}
-                  </p>
-                  <div className="mt-2 text-[9px] tracking-[0.25em] text-[#C6A56A] uppercase font-sans">
-                    ETERNALLY YOURS · 19 DECEMBER 2026
+                <>
+                  {letter.birthdayWish && (
+                    <div className="relative z-10 mt-8 border-l-2 border-[#C6A56A] bg-[#EDE2D0]/65 px-5 py-4 font-serif italic text-sm sm:text-base text-[#461426] animate-fade-in">
+                      &ldquo;{letter.birthdayWish}&rdquo;
+                    </div>
+                  )}
+
+                  <div className="relative z-10 mt-10 sm:mt-12 border-t border-[#210912]/15 pt-6 text-right animate-fade-in">
+                    <p className="font-serif text-sm sm:text-base text-[#461426] italic">
+                      {letter.closing}
+                    </p>
+                    <p className="font-handwriting text-3xl sm:text-5xl text-[#210912] font-bold mt-2">
+                      {letter.signature}
+                    </p>
+                    <div className="mt-2 text-[9px] tracking-[0.25em] text-[#C6A56A] uppercase font-sans">
+                      HAPPY BIRTHDAY, {SITE_CONFIG.names.recipient.toUpperCase()} · {letter.date.toUpperCase()}
+                    </div>
                   </div>
-                </div>
+                </>
               )}
 
               {/* Re-fold Button */}

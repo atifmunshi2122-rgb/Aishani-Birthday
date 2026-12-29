@@ -1237,13 +1237,13 @@ export default function CupidTreeModule({
       ref={containerRef}
       className={`cupid-tree-container ${isModal ? "fixed inset-0 z-50 h-screen w-screen" : "relative h-[650px] sm:h-[750px] w-full rounded-3xl border border-[#C6A56A]/40 shadow-2xl"}`}
       role="region"
-      aria-label="Cupid's Bow and Blooming Tree Film for Subhana"
+      aria-label="Cupid's Bow and Blooming Tree Film for Aishani"
     >
       {/* Canvas for Act 4 Blooming Heart Tree */}
       <canvas
         ref={canvasRef}
         className="tree-canvas"
-        aria-label="A blossom tree blooms into a heart of lit petals for Subhana"
+        aria-label="A blossom tree blooms into a heart of lit petals for Aishani"
       />
 
       {/* ACT 1: The Invitation */}
@@ -1252,7 +1252,7 @@ export default function CupidTreeModule({
         <div ref={motesRef} className="hero-motes" aria-hidden="true" />
 
         <p ref={eyebrowRef} className="hero-eyebrow">
-          a little film for Subhana...
+          a little film for Aishani...
         </p>
 
         {/* The Target Heart */}
@@ -1418,7 +1418,7 @@ export default function CupidTreeModule({
 
         <div ref={cameraRef} className="field-camera">
           <p ref={kEyebrowRef} className="kinetic-eyebrow">
-            make a wish, Subhana&hellip;
+            make a wish, Aishani&hellip;
           </p>
           <h2 className="kinetic-headline">
             <span className="block">
@@ -1447,7 +1447,7 @@ export default function CupidTreeModule({
             />
           </svg>
           <p ref={kSubRef} className="kinetic-sub">
-            to the girl who makes my world whole — Tanvir ❤️
+            wishing you the happiest year ahead — Atif
           </p>
         </div>
 
@@ -1460,12 +1460,12 @@ export default function CupidTreeModule({
 
       {/* ACT 4: Hand-Lettered Wish Over Tree */}
       <div ref={wishRef} className="wish-overlay" aria-hidden="true">
-        <p className="wish-eyebrow">for my beloved Subhana&hellip;</p>
+        <p className="wish-eyebrow">for Aishani&hellip;</p>
         <div className="relative inline-block">
           <h1 className="wish-hero">Happy Birthday</h1>
         </div>
         <span className="wish-rule" />
-        <p className="wish-sub">here&rsquo;s to a year that blooms with endless love</p>
+        <p className="wish-sub">here&rsquo;s to a bright year filled with joy and success</p>
       </div>
 
       {/* Replay Button */}

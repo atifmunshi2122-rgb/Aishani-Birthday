@@ -1,8 +1,36 @@
 import fs from "fs";
 import path from "path";
 import { Readable } from "stream";
-import { DriveQueueItem, DriveSyncStatus } from "@/types/secretRoom";
-import { decryptMediaBuffer, decryptText } from "@/lib/crypto/e2ee";
+
+export interface DriveQueueItem {
+  id: string;
+  category: "Chat" | "Media" | "Voice" | "Games" | "Truth-And-Dare" | "Points" | "Session-Reports";
+  subFolder?: "Photos" | "Videos";
+  filename: string;
+  mimeType: string;
+  filePath?: string;
+  payload?: Record<string, unknown>;
+  status: "Pending" | "Saved" | "Retry required" | "Failed";
+  attempts: number;
+  lastAttempt?: number;
+  error?: string;
+  driveFileId?: string;
+  sha256Hash?: string;
+  uploadId?: string;
+  createdTimestamp: number;
+}
+
+export interface DriveSyncStatus {
+  isConfigured: boolean;
+  authType?: "service_account" | "oauth2" | "oauth2_pending" | "api_key" | "none";
+  parentFolderId?: string;
+  pendingCount: number;
+  savedCount: number;
+  failedCount: number;
+  lastSyncedTimestamp?: number;
+  activeStatus: "idle" | "syncing" | "saved" | "error";
+  lastError?: string;
+}
 import {
   getDriveClient,
   isDriveConfigured,
@@ -100,22 +128,6 @@ async function buildReadableChatTranscript(localJsonlPath: string): Promise<stri
         : "";
 
       let body = String(entry.text || entry.message || entry.content || "");
-      if (
-        entry.isEncrypted &&
-        typeof entry.encryptionIv === "string" &&
-        typeof entry.ciphertext === "string"
-      ) {
-        body = await decryptText(entry.ciphertext, entry.encryptionIv);
-      } else if (
-        entry.isEncrypted &&
-        typeof entry.encryptionIv === "string" &&
-        body
-      ) {
-        const maybeDecrypted = await decryptText(body, entry.encryptionIv);
-        if (!maybeDecrypted.startsWith("[Decryption failed")) {
-          body = maybeDecrypted;
-        }
-      }
 
       if (!body && entry.mediaType) {
         body = `[${String(entry.mediaType)} attachment${entry.filename ? `: ${entry.filename}` : ""}]`;
@@ -283,49 +295,21 @@ export async function processArchiveQueue(): Promise<{
         const rawDetectedMime = detectMimeTypeFromBuffer(rawBuffer);
         const cleanFilename = item.filename.replace(/-enc-/, "-").replace(/^enc-/, "");
 
-        if (item.payload?.isEncrypted && typeof item.payload?.encryptionIv === "string") {
-          try {
-            const decryptedBuffer = await decryptMediaBuffer(
-              rawBuffer,
-              item.payload.encryptionIv
-            );
-            const decNodeBuf = Buffer.from(decryptedBuffer);
-            const decDetectedMime = detectMimeTypeFromBuffer(decNodeBuf);
-            const stream = Readable.from(decNodeBuf);
-            fileId = await uploadStreamToDrive(
-              targetFolderId,
-              cleanFilename,
-              decDetectedMime || item.mimeType || "application/octet-stream",
-              stream,
-              item.driveFileId
-            );
-          } catch (decErr) {
-            if (rawDetectedMime) {
-              // File on disk is already valid unencrypted media
-              fileId = await uploadLocalFileToDrive(
-                targetFolderId,
-                cleanFilename,
-                rawDetectedMime,
-                item.filePath
-              );
-            } else {
-              throw new Error(
-                `Refusing to upload unreadable encrypted media "${item.filename}" to Drive: ${
-                  (decErr as Error)?.message || "decryption failed"
-                }`
-              );
-            }
-          }
-        } else if (item.payload?.isEncrypted && !rawDetectedMime) {
-          throw new Error(
-            `Refusing to upload encrypted media "${item.filename}" without encryptionIv (would be unreadable in Drive)`
-          );
-        } else {
+        if (rawDetectedMime) {
           fileId = await uploadLocalFileToDrive(
             targetFolderId,
             cleanFilename,
-            rawDetectedMime || item.mimeType,
+            rawDetectedMime,
             item.filePath
+          );
+        } else {
+          const stream = Readable.from(rawBuffer);
+          fileId = await uploadStreamToDrive(
+            targetFolderId,
+            cleanFilename,
+            item.mimeType || "application/octet-stream",
+            stream,
+            item.driveFileId
           );
         }
       } else if (item.payload) {

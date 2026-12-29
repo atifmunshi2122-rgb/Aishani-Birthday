@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
-import { Sparkles, Gift, Film, PartyPopper, Heart, Eye, X, Check, Lock, Star, Wine, Compass, Maximize2 } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { Sparkles, Gift, Film, PartyPopper, Heart, X, Check } from "lucide-react";
 import confetti from "canvas-confetti";
 import { SITE_CONFIG, HiddenMessage } from "@/config/content";
 import { romanticAudio } from "@/lib/audio";
@@ -16,6 +16,17 @@ export default function LittleSurprisesSection() {
   const [activeSurprise, setActiveSurprise] = useState<SurpriseId | null>(null);
   const [openedSurprises, setOpenedSurprises] = useState<string[]>([]);
   const [activeRelic, setActiveRelic] = useState<HiddenMessage | null>(null);
+
+  useEffect(() => {
+    if (!activeSurprise) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveSurprise(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeSurprise]);
 
   const handleSelectSurprise = (id: SurpriseId) => {
     setActiveSurprise(id);
@@ -54,7 +65,7 @@ export default function LittleSurprisesSection() {
       number: "I",
       tag: "INTERACTIVE FILM",
       title: "Cupid's Bow & Blossom Tree",
-      preview: "Draw Cupid's wooden recurve bow, shoot the golden heart arrow, and bloom the eternal blossom tree.",
+      preview: "Draw the golden bow, send the arrow, and watch the birthday blossom tree bloom for Aishani.",
       icon: Film,
       badge: "Cinematic Canvas",
     },
@@ -62,8 +73,8 @@ export default function LittleSurprisesSection() {
       id: "penguin-keepsake" as SurpriseId,
       number: "II",
       tag: "STOP-MOTION KEEPSAKE",
-      title: "The Penguin Couple's Gift Box",
-      preview: "Watch Tanvir & Subhana penguin unwrap their golden gift box together in stop-motion.",
+      title: "The Birthday Penguins' Gift Box",
+      preview: "Watch the birthday penguins unwrap a golden gift box in stop-motion.",
       icon: Gift,
       badge: "Google Flow 3D",
     },
@@ -71,17 +82,17 @@ export default function LittleSurprisesSection() {
       id: "festive" as SurpriseId,
       number: "III",
       tag: "CELEBRATION MAILBOX",
-      title: "Festive Love Mailbox",
-      preview: "Pop the festive mailbox open to release soaring balloons, sweet letters, and cheerful melodies.",
+      title: "Festive Birthday Mailbox",
+      preview: "Pop the festive mailbox open to release soaring balloons, birthday notes, and cheerful melodies.",
       icon: PartyPopper,
       badge: "Interactive Mailbox",
     },
     {
       id: "reliquary" as SurpriseId,
       number: "IV",
-      tag: "SACRED WHISPERS",
+      tag: "BIRTHDAY WISHES",
       title: "The Reliquary of 4 Heirloom Tokens",
-      preview: "Unlock 4 private heirloom tokens (Rose, Star, Bottle, Lock) with private vows written for Subhana.",
+      preview: "Unlock 4 private heirloom tokens (Rose, Star, Scroll, Sparkles) with birthday wishes written for Aishani.",
       icon: Heart,
       badge: "Private Monograph",
     },
@@ -108,7 +119,7 @@ export default function LittleSurprisesSection() {
           </div>
 
           <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl font-normal tracking-tight text-[#F4EDE1]">
-            An Interactive Gift Selection For Subhana
+            An Interactive Gift Selection For Aishani
           </h2>
 
           <p className="mx-auto max-w-2xl text-xs sm:text-sm md:text-base font-serif italic text-[#D5A1A9]/80 leading-relaxed px-4">
@@ -177,194 +188,234 @@ export default function LittleSurprisesSection() {
         </div>
       </div>
 
-      {/* --- SURPRISE MODALS / EXPANDED EXPERIENCES --- */}
-
-      {/* Surprise I: Cupid's Arrow & Heart Blossom Tree */}
-      {activeSurprise === "cupid" && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-2 sm:p-6 backdrop-blur-2xl animate-fade-in"
-        >
-          <div className="relative w-full max-w-5xl h-[92dvh] max-h-[900px] border border-[#C6A56A]/50 bg-[#10090C] shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#C6A56A]/30 bg-[#15060E] px-4 py-3 sm:px-6">
-              <span className="text-[10px] sm:text-xs font-serif uppercase tracking-[0.25em] text-[#C6A56A]">
-                PAVILION I · CUPID&apos;S ARROW &amp; THE HEART TREE
-              </span>
-              <button
+      {/* --- SURPRISE MODALS / EXPANDED EXPERIENCES (Portaled to document.body) --- */}
+      {typeof document !== "undefined" &&
+        activeSurprise &&
+        createPortal(
+          <>
+            {/* Surprise I: Cupid's Arrow & Heart Blossom Tree */}
+            {activeSurprise === "cupid" && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Cupid's Bow and Blossom Tree"
                 onClick={() => setActiveSurprise(null)}
-                className="flex items-center gap-1 text-xs text-[#D5A1A9] hover:text-white uppercase tracking-wider"
+                className="fixed inset-0 z-[90] flex items-center justify-center bg-black/95 p-2 sm:p-6 backdrop-blur-2xl animate-fade-in"
               >
-                <span>Close</span>
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="flex-1 w-full h-full overflow-hidden">
-              <CupidTreeModule onClose={() => setActiveSurprise(null)} />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Surprise II: Penguin Couple's Stop-Motion Keepsake Video 05 */}
-      {activeSurprise === "penguin-keepsake" && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 sm:p-6 backdrop-blur-2xl animate-fade-in"
-        >
-          <div className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto border border-[#C6A56A]/60 bg-[#15060E] p-4 sm:p-10 shadow-2xl space-y-6">
-            <div className="flex items-center justify-between border-b border-[#C6A56A]/20 pb-3">
-              <span className="text-[10px] sm:text-xs font-serif uppercase tracking-[0.25em] text-[#C6A56A]">
-                SURPRISE II · PENGUIN STOP-MOTION KEEPSAKE
-              </span>
-              <button
-                onClick={() => setActiveSurprise(null)}
-                className="flex items-center gap-1 text-xs text-[#D5A1A9] hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="overflow-hidden border border-[#C6A56A]/30 rounded-xl bg-black">
-              <CinematicVideo
-                src="/videos/05-gift-opening-couple-wide.mp4"
-                poster="/videos/05-gift-opening-couple-wide.jpg"
-                aspectRatio="16/9"
-                caption="Penguins Opening Gift Box · Wide Shot"
-                borderTreatment="none"
-                rounded="lg"
-                loop={true}
-                autoPlay={true}
-                muted={true}
-              />
-            </div>
-
-            <div className="space-y-3 text-center">
-              <h3 className="font-serif text-2xl sm:text-3xl text-[#F4EDE1]">
-                Two Little Penguins, One Lifelong Promise
-              </h3>
-              <p className="font-serif italic text-sm sm:text-base text-[#D5A1A9] leading-relaxed max-w-xl mx-auto">
-                &ldquo;Every time you look at these two little penguins holding their gift box together, remember that no matter how big the world gets, you will always be my safest home.&rdquo;
-              </p>
-              <p className="text-[10px] font-sans uppercase tracking-[0.25em] text-[#C6A56A] pt-2">
-                FROM TANVIR TO SUBHANA · FOREVER DEVOTED
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Surprise III: Festive Celebration Mailbox */}
-      {activeSurprise === "festive" && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-2 sm:p-6 backdrop-blur-2xl animate-fade-in"
-        >
-          <div className="relative w-full max-w-5xl h-[92dvh] max-h-[900px] border border-[#C6A56A]/50 bg-[#10090C] shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#C6A56A]/30 bg-[#15060E] px-4 py-3 sm:px-6">
-              <span className="text-[10px] sm:text-xs font-serif uppercase tracking-[0.25em] text-[#C6A56A]">
-                PAVILION II · FESTIVE BIRTHDAY CELEBRATION MAILBOX
-              </span>
-              <button
-                onClick={() => setActiveSurprise(null)}
-                className="flex items-center gap-1 text-xs text-[#D5A1A9] hover:text-white uppercase tracking-wider"
-              >
-                <span>Close</span>
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="flex-1 w-full h-full overflow-hidden">
-              <FestiveCelebrationModule onClose={() => setActiveSurprise(null)} />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Surprise IV: Reliquary of 4 Heirloom Tokens */}
-      {activeSurprise === "reliquary" && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 sm:p-6 backdrop-blur-2xl animate-fade-in"
-        >
-          <div className="relative w-full max-w-4xl max-h-[90dvh] overflow-y-auto border border-[#C6A56A]/60 bg-[#15060E] p-4 sm:p-10 shadow-2xl space-y-6">
-            <div className="flex items-center justify-between border-b border-[#C6A56A]/20 pb-3">
-              <span className="text-[10px] sm:text-xs font-serif uppercase tracking-[0.25em] text-[#C6A56A]">
-                SURPRISE IV · THE RELIQUARY OF HEIRLOOM TOKENS
-              </span>
-              <button
-                onClick={() => setActiveSurprise(null)}
-                className="flex items-center gap-1 text-xs text-[#D5A1A9] hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="text-center space-y-2">
-              <h3 className="font-serif text-2xl sm:text-3xl text-[#F4EDE1]">
-                Touch Each Token To Unveil A Sacred Secret
-              </h3>
-              <p className="font-serif italic text-xs sm:text-sm text-[#D5A1A9]/80">
-                Four personal whispers written from Tanvir&apos;s heart, preserved in gold.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              {SITE_CONFIG.hiddenMessages.map((item, idx) => (
                 <div
-                  key={item.id}
-                  onClick={() => handleOpenRelic(item)}
-                  className="group p-5 border border-[#C6A56A]/30 bg-[#210912]/70 rounded-lg hover:border-[#C6A56A] hover:bg-[#2d0c19] transition-all cursor-pointer space-y-2 text-left"
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative w-full max-w-5xl h-[92dvh] max-h-[900px] border border-[#C6A56A]/50 bg-[#10090C] shadow-2xl flex flex-col overflow-hidden"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-serif uppercase tracking-[0.2em] text-[#C6A56A]">
-                      TOKEN 0{idx + 1}
+                  <div className="flex items-center justify-between border-b border-[#C6A56A]/30 bg-[#15060E] px-4 py-3 sm:px-6">
+                    <span className="text-[10px] sm:text-xs font-serif uppercase tracking-[0.25em] text-[#C6A56A]">
+                      PAVILION I · CUPID&apos;S ARROW &amp; THE HEART TREE
                     </span>
-                    <Sparkles className="h-3.5 w-3.5 text-[#C6A56A] group-hover:rotate-45 transition-transform" />
+                    <button
+                      type="button"
+                      aria-label="Close modal"
+                      onClick={() => setActiveSurprise(null)}
+                      className="flex items-center gap-1 text-xs text-[#D5A1A9] hover:text-white uppercase tracking-wider cursor-pointer"
+                    >
+                      <span>Close</span>
+                      <X className="h-4 w-4" />
+                    </button>
                   </div>
-                  <h4 className="font-serif text-lg text-[#F4EDE1] group-hover:text-[#E5C78A] transition-colors">
-                    {item.title}
-                  </h4>
-                  <p className="text-xs text-[#D5A1A9]/80 font-sans">
-                    {item.subtitle}
-                  </p>
-                  <p className="text-[11px] font-serif italic text-[#F4EDE1]/90 pt-1 border-t border-[#C6A56A]/15 line-clamp-2">
-                    &ldquo;{item.message}&rdquo;
-                  </p>
+                  <div className="flex-1 w-full h-full overflow-hidden">
+                    <CupidTreeModule onClose={() => setActiveSurprise(null)} />
+                  </div>
                 </div>
-              ))}
-            </div>
-
-            {/* Individual Relic Modal View if active */}
-            {activeRelic && (
-              <div className="p-6 border border-[#C6A56A] bg-[#210912] rounded-xl shadow-2xl space-y-3 animate-fade-in border-l-4 border-l-[#C6A56A]">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-serif uppercase tracking-[0.25em] text-[#C6A56A]">
-                    {activeRelic.subtitle}
-                  </span>
-                  <button
-                    onClick={() => setActiveRelic(null)}
-                    className="text-xs text-[#D5A1A9] hover:text-white"
-                  >
-                    ✕
-                  </button>
-                </div>
-                <h4 className="font-serif text-2xl text-[#F4EDE1]">
-                  {activeRelic.title}
-                </h4>
-                <p className="font-serif italic text-base sm:text-lg text-[#F4EDE1] leading-relaxed">
-                  &ldquo;{activeRelic.message}&rdquo;
-                </p>
-                <p className="text-[10px] font-sans tracking-widest text-[#C6A56A] uppercase pt-2">
-                  WRITTEN ONLY FOR SUBHANA · TANVIR ❤️
-                </p>
               </div>
             )}
-          </div>
-        </div>
-      )}
+
+            {/* Surprise II: Penguin Stop-Motion Keepsake Video 05 */}
+            {activeSurprise === "penguin-keepsake" && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="The Birthday Penguins' Gift Box"
+                onClick={() => setActiveSurprise(null)}
+                className="fixed inset-0 z-[90] flex items-center justify-center bg-black/95 p-4 sm:p-6 backdrop-blur-2xl animate-fade-in"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto border border-[#C6A56A]/60 bg-[#15060E] p-5 sm:p-8 shadow-2xl space-y-5"
+                >
+                  <div className="flex items-center justify-between border-b border-[#C6A56A]/20 pb-3">
+                    <span className="text-[10px] sm:text-xs font-serif uppercase tracking-[0.25em] text-[#C6A56A]">
+                      SURPRISE II · PENGUIN STOP-MOTION KEEPSAKE
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Close modal"
+                      onClick={() => setActiveSurprise(null)}
+                      className="flex items-center gap-1 text-xs text-[#D5A1A9] hover:text-white cursor-pointer"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+
+                  <div className="overflow-hidden border border-[#C6A56A]/30 rounded-xl bg-black">
+                    <CinematicVideo
+                      src="/videos/05-gift-opening-couple-wide.mp4"
+                      poster="/videos/05-gift-opening-couple-wide.jpg"
+                      aspectRatio="16/9"
+                      caption="Penguins Opening Gift Box · Wide Shot"
+                      borderTreatment="none"
+                      rounded="lg"
+                      loop={true}
+                      autoPlay={true}
+                      muted={true}
+                    />
+                  </div>
+
+                  <div className="space-y-2.5 text-center pb-1">
+                    <h3 className="font-serif text-2xl sm:text-3xl text-[#F4EDE1]">
+                      A Special Birthday Keepsake
+                    </h3>
+                    <p className="font-serif italic text-sm sm:text-base text-[#D5A1A9] leading-relaxed max-w-xl mx-auto">
+                      &ldquo;A warm little stop-motion keepsake to remind you how much your smile and presence are celebrated today.&rdquo;
+                    </p>
+                    <p className="text-[11px] font-sans uppercase tracking-[0.25em] text-[#E5C78A] pt-1">
+                      FROM {SITE_CONFIG.names.sender} TO AISHANI · HAPPY BIRTHDAY
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Surprise III: Festive Celebration Mailbox */}
+            {activeSurprise === "festive" && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Festive Birthday Mailbox"
+                onClick={() => setActiveSurprise(null)}
+                className="fixed inset-0 z-[90] flex items-center justify-center bg-black/95 p-2 sm:p-6 backdrop-blur-2xl animate-fade-in"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative w-full max-w-5xl h-[92dvh] max-h-[900px] border border-[#C6A56A]/50 bg-[#10090C] shadow-2xl flex flex-col overflow-hidden"
+                >
+                  <div className="flex items-center justify-between border-b border-[#C6A56A]/30 bg-[#15060E] px-4 py-3 sm:px-6">
+                    <span className="text-[10px] sm:text-xs font-serif uppercase tracking-[0.25em] text-[#C6A56A]">
+                      PAVILION II · FESTIVE BIRTHDAY CELEBRATION MAILBOX
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Close modal"
+                      onClick={() => setActiveSurprise(null)}
+                      className="flex items-center gap-1 text-xs text-[#D5A1A9] hover:text-white uppercase tracking-wider cursor-pointer"
+                    >
+                      <span>Close</span>
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="flex-1 w-full overflow-y-auto">
+                    <FestiveCelebrationModule onClose={() => setActiveSurprise(null)} />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Surprise IV: Reliquary of 4 Heirloom Tokens */}
+            {activeSurprise === "reliquary" && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="The Reliquary of 4 Heirloom Tokens"
+                onClick={() => setActiveSurprise(null)}
+                className="fixed inset-0 z-[90] flex items-center justify-center bg-black/95 p-4 sm:p-6 backdrop-blur-2xl animate-fade-in"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative w-full max-w-4xl max-h-[90dvh] overflow-y-auto border border-[#C6A56A]/60 bg-[#15060E] p-5 sm:p-8 shadow-2xl space-y-6"
+                >
+                  <div className="flex items-center justify-between border-b border-[#C6A56A]/20 pb-3">
+                    <span className="text-[10px] sm:text-xs font-serif uppercase tracking-[0.25em] text-[#C6A56A]">
+                      SURPRISE IV · THE RELIQUARY OF HEIRLOOM TOKENS
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Close modal"
+                      onClick={() => setActiveSurprise(null)}
+                      className="flex items-center gap-1 text-xs text-[#D5A1A9] hover:text-white cursor-pointer"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+
+                  <div className="text-center space-y-2">
+                    <h3 className="font-serif text-2xl sm:text-3xl text-[#F4EDE1]">
+                      Touch Each Token To Unveil A Sacred Secret
+                    </h3>
+                    <p className="font-serif italic text-xs sm:text-sm text-[#D5A1A9]/80">
+                      Four personal birthday notes written for Aishani, preserved in gold.
+                    </p>
+                  </div>
+
+                  {/* Expanded Token Panel placed above grid so it is immediately visible without clipping */}
+                  {activeRelic && (
+                    <div className="p-5 sm:p-6 border border-[#C6A56A] bg-[#210912] rounded-xl shadow-2xl space-y-3 animate-fade-in border-l-4 border-l-[#C6A56A]">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-serif uppercase tracking-[0.25em] text-[#C6A56A]">
+                          {activeRelic.subtitle}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Close token note"
+                          onClick={() => setActiveRelic(null)}
+                          className="text-xs text-[#D5A1A9] hover:text-white cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <h4 className="font-serif text-2xl text-[#F4EDE1]">
+                        {activeRelic.title}
+                      </h4>
+                      <p className="font-serif italic text-base sm:text-lg text-[#F4EDE1] leading-relaxed">
+                        &ldquo;{activeRelic.message}&rdquo;
+                      </p>
+                      <p className="text-[10px] font-sans tracking-widest text-[#C6A56A] uppercase pt-2">
+                        WRITTEN FOR AISHANI · {SITE_CONFIG.names.sender}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    {SITE_CONFIG.hiddenMessages.map((item, idx) => (
+                      <div
+                        key={item.id}
+                        onClick={() => handleOpenRelic(item)}
+                        className={`group p-5 border rounded-lg transition-all cursor-pointer space-y-2 text-left ${
+                          activeRelic?.id === item.id
+                            ? "border-[#E5C78A] bg-[#2d0c19] shadow-[0_0_25px_rgba(229,199,138,0.2)]"
+                            : "border-[#C6A56A]/30 bg-[#210912]/70 hover:border-[#C6A56A] hover:bg-[#2d0c19]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-serif uppercase tracking-[0.2em] text-[#C6A56A]">
+                            TOKEN 0{idx + 1}
+                          </span>
+                          <Sparkles className="h-3.5 w-3.5 text-[#C6A56A] group-hover:rotate-45 transition-transform" />
+                        </div>
+                        <h4 className="font-serif text-lg text-[#F4EDE1] group-hover:text-[#E5C78A] transition-colors">
+                          {item.title}
+                        </h4>
+                        <p className="text-xs text-[#D5A1A9]/80 font-sans">
+                          {item.subtitle}
+                        </p>
+                        <p className="text-[11px] font-serif italic text-[#F4EDE1]/90 pt-1 border-t border-[#C6A56A]/15 line-clamp-2">
+                          &ldquo;{item.message}&rdquo;
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </>,
+          document.body
+        )}
     </section>
   );
 }

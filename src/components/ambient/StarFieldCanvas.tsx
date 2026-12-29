@@ -5,6 +5,7 @@ import React, { useEffect, useRef } from "react";
 interface Particle {
   x: number;
   y: number;
+  depth: number;
   radius: number;
   alpha: number;
   targetAlpha: number;
@@ -12,14 +13,14 @@ interface Particle {
   vx: number;
   vy: number;
   color: string;
+  twinkleCross: boolean;
 }
 
 const GOLD_PALETTE = [
-  "rgba(212, 175, 55, ", // Classic gold
-  "rgba(243, 229, 171, ", // Champagne gold
-  "rgba(255, 215, 0, ",   // Pure gold shimmer
-  "rgba(255, 240, 245, ", // Lavender blush starlight
-  "rgba(251, 113, 133, ", // Rose glow
+  "rgba(198, 165, 106, ", // Antique gold
+  "rgba(229, 199, 138, ", // Champagne gold
+  "rgba(244, 237, 225, ", // Warm ivory starlight
+  "rgba(213, 161, 169, ", // Rose gold shimmer
 ];
 
 export default function StarFieldCanvas({ particleCount = 45 }: { particleCount?: number }) {
@@ -35,7 +36,7 @@ export default function StarFieldCanvas({ particleCount = 45 }: { particleCount?
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) return;
 
-    let animId: number;
+    let animId = 0;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
@@ -45,31 +46,35 @@ export default function StarFieldCanvas({ particleCount = 45 }: { particleCount?
       height = canvas.height = window.innerHeight;
     };
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
 
+    const actualCount = width < 768 ? Math.max(12, Math.floor(particleCount * 0.55)) : particleCount;
     const particles: Particle[] = [];
 
-    for (let i = 0; i < particleCount; i++) {
+    for (let i = 0; i < actualCount; i++) {
+      const depth = 0.4 + Math.random() * 0.8;
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: Math.random() * 1.8 + 0.6,
-        alpha: Math.random() * 0.7 + 0.1,
+        depth,
+        radius: (Math.random() * 1.6 + 0.5) * depth,
+        alpha: Math.random() * 0.65 + 0.1,
         targetAlpha: Math.random() * 0.8 + 0.2,
         speedAlpha: Math.random() * 0.015 + 0.005,
-        vx: (Math.random() - 0.5) * 0.2,
-        vy: -Math.random() * 0.3 - 0.1, // gently rising
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: (-Math.random() * 0.26 - 0.08) * depth,
         color: GOLD_PALETTE[Math.floor(Math.random() * GOLD_PALETTE.length)],
+        twinkleCross: i % 5 === 0,
       });
     }
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);
+      const scrollY = window.scrollY || 0;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
-        // Pulse alpha
         if (Math.abs(p.alpha - p.targetAlpha) < 0.05) {
           p.targetAlpha = Math.random() * 0.8 + 0.15;
         }
@@ -85,21 +90,33 @@ export default function StarFieldCanvas({ particleCount = 45 }: { particleCount?
         if (p.x < -10) p.x = width + 10;
         if (p.x > width + 10) p.x = -10;
 
-        // Draw radial glow
-        const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 3);
+        const drawY = ((p.y - scrollY * 0.025 * p.depth) % (height + 20) + (height + 20)) % (height + 20) - 10;
+
+        const glow = ctx.createRadialGradient(p.x, drawY, 0, p.x, drawY, p.radius * 3.2);
         glow.addColorStop(0, `${p.color}${p.alpha})`);
         glow.addColorStop(1, `${p.color}0)`);
 
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius * 3, 0, Math.PI * 2);
+        ctx.arc(p.x, drawY, p.radius * 3.2, 0, Math.PI * 2);
         ctx.fill();
 
-        // Core star
-        ctx.fillStyle = `${p.color}${Math.min(1, p.alpha * 1.5)})`;
+        ctx.fillStyle = `${p.color}${Math.min(1, p.alpha * 1.4)})`;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.arc(p.x, drawY, p.radius, 0, Math.PI * 2);
         ctx.fill();
+
+        if (p.twinkleCross && p.alpha > 0.55) {
+          ctx.strokeStyle = `${p.color}${p.alpha * 0.6})`;
+          ctx.lineWidth = 0.6;
+          const arm = p.radius * 3.2;
+          ctx.beginPath();
+          ctx.moveTo(p.x - arm, drawY);
+          ctx.lineTo(p.x + arm, drawY);
+          ctx.moveTo(p.x, drawY - arm);
+          ctx.lineTo(p.x, drawY + arm);
+          ctx.stroke();
+        }
       }
 
       animId = requestAnimationFrame(render);
@@ -116,7 +133,7 @@ export default function StarFieldCanvas({ particleCount = 45 }: { particleCount?
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-70"
+      className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-75"
       aria-hidden="true"
     />
   );

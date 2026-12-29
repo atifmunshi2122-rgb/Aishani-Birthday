@@ -20,9 +20,9 @@ export default function FestiveCelebrationModule({
   const [typedContent, setTypedContent] = useState("");
   const [isDateDone, setIsDateDone] = useState(false);
 
-  const fullDate = "19 December 2026";
+  const fullDate = "29 December 2026";
   const letterMessage =
-    "To My Dearest Subhana 💕: You are the most radiant, wonderful person in my world. On this special 19th of December, I wish you endless happiness, beautiful dreams, and a lifetime of shared laughter. May your smile never fade. Happy Birthday, my love! With all my heart, Tanvir ❤️";
+    "Dear Aishani: Happy Birthday! Wishing you a wonderful 29th of December filled with joy, laughter, good health, and bright moments ahead. Always cheering for you! With Best Wishes, Atif";
 
   // Date typing effect
   useEffect(() => {
@@ -99,7 +99,7 @@ export default function FestiveCelebrationModule({
     }, 1000);
   };
 
-  const orbitChars = "HAPPY·BIRTHDAY·SUBHANA·".split("");
+  const orbitChars = "HAPPY·BIRTHDAY·AISHANI·".split("");
 
   return (
     <div
@@ -108,10 +108,10 @@ export default function FestiveCelebrationModule({
       className={`festive-anim-container ${
         isModal
           ? "fixed inset-0 z-50 h-screen w-screen"
-          : "relative h-[650px] sm:h-[750px] w-full rounded-3xl border border-[#C6A56A]/40 shadow-2xl"
+          : "relative min-h-[620px] h-full w-full rounded-2xl border border-[#C6A56A]/40 shadow-2xl"
       }`}
       role="region"
-      aria-label="Festive Birthday Celebration and Mailbox for Subhana"
+      aria-label="Festive Birthday Celebration and Mailbox for Aishani"
     >
       {/* Hanging Bunting Flags */}
       <div className="flag-birthday">
@@ -161,6 +161,7 @@ export default function FestiveCelebrationModule({
                 alt="Birthday Hat"
                 width={120}
                 height={120}
+                style={{ width: "auto", height: "auto" }}
                 className="drop-shadow-xl"
               />
             </div>
@@ -169,7 +170,7 @@ export default function FestiveCelebrationModule({
           {/* Typing Date of Birth */}
           <div className="date-of-birth">
             {isDateDone && <Star className="h-4 w-4 fill-[#C6A56A] text-[#C6A56A]" />}
-            <span>{typedDate || "19 December 2026"}</span>
+            <span>{typedDate || "29 December 2026"}</span>
             {isDateDone && <Star className="h-4 w-4 fill-[#C6A56A] text-[#C6A56A]" />}
           </div>
 
@@ -177,7 +178,7 @@ export default function FestiveCelebrationModule({
           <div className="btn-letter-wrap">
             <button onClick={handleOpenLetter} className="btn-letter">
               <Mail className="h-5 w-5" />
-              <span>Click to Open Subhana&apos;s Letter</span>
+              <span>Click to Open Aishani&apos;s Letter</span>
               <Heart className="h-4 w-4 fill-white animate-pulse" />
             </button>
           </div>
@@ -193,6 +194,7 @@ export default function FestiveCelebrationModule({
                 alt="Balloon"
                 width={80}
                 height={100}
+                style={{ width: "auto", height: "auto" }}
                 className="drop-shadow-lg"
               />
             </div>
@@ -202,6 +204,7 @@ export default function FestiveCelebrationModule({
                 alt="Balloon"
                 width={80}
                 height={100}
+                style={{ width: "auto", height: "auto" }}
                 className="drop-shadow-lg"
               />
             </div>
@@ -229,7 +232,7 @@ export default function FestiveCelebrationModule({
             <div className="account-image">
               <Image
                 src="/gift-animation/img.png"
-                alt="Subhana"
+                alt="Aishani"
                 fill
                 className="object-cover"
               />
@@ -238,7 +241,7 @@ export default function FestiveCelebrationModule({
             {/* Account Name */}
             <div className="account-name">
               <Heart className="h-4 w-4 fill-[#e11d48] text-[#e11d48]" />
-              <span>Subhana</span>
+              <span>Aishani</span>
               <Heart className="h-4 w-4 fill-[#e11d48] text-[#e11d48]" />
             </div>
           </div>
@@ -274,13 +277,14 @@ export default function FestiveCelebrationModule({
                   alt="Heart sticker"
                   width={30}
                   height={30}
+                  style={{ width: "auto", height: "auto" }}
                   className="animate-bounce"
                 />
               </div>
 
               <div className="letter-right-text">
                 <h3 className="font-serif text-2xl font-bold text-[#be123c] mb-2">
-                  To My Beloved Subhana 💕
+                  Dear Aishani ✨
                 </h3>
                 <p className="letter-typing-text">
                   {typedContent}
@@ -289,7 +293,7 @@ export default function FestiveCelebrationModule({
                   )}
                 </p>
 
-                <div className="letter-signature">Tanvir ❤️</div>
+                <div className="letter-signature">Atif</div>
               </div>
             </div>
           </div>

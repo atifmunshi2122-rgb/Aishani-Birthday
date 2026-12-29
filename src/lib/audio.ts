@@ -8,7 +8,16 @@ class RomanticAudioEngine {
   private analyser: AnalyserNode | null = null;
   private timerId: number | null = null;
   private volume: number = 0.6;
+  private sfxEnabled: boolean = true;
   private audioElement: HTMLAudioElement | null = null;
+
+  public setSfxEnabled(enabled: boolean) {
+    this.sfxEnabled = enabled;
+  }
+
+  public getSfxEnabled(): boolean {
+    return this.sfxEnabled;
+  }
   private useSyntheticMelody: boolean = false;
   private onEndedListeners: Set<() => void> = new Set();
 
@@ -222,6 +231,7 @@ class RomanticAudioEngine {
   // --- INTERACTIVE ROMANTIC SOUND EFFECTS ---
 
   public playUnlockChime() {
+    if (!this.sfxEnabled) return;
     this.initContext();
     if (!this.ctx || !this.sfxGain) return;
     if (this.ctx.state === "suspended") this.ctx.resume();
@@ -273,6 +283,7 @@ class RomanticAudioEngine {
   }
 
   public playWhisperChime() {
+    if (!this.sfxEnabled) return;
     this.initContext();
     if (!this.ctx || !this.sfxGain) return;
     if (this.ctx.state === "suspended") this.ctx.resume();
@@ -345,6 +356,7 @@ class RomanticAudioEngine {
   }
 
   public playButtonFeedback() {
+    if (!this.sfxEnabled) return;
     this.initContext();
     if (!this.ctx || !this.sfxGain) return;
     if (this.ctx.state === "suspended") this.ctx.resume();

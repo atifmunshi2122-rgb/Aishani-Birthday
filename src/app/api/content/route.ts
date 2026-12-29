@@ -28,6 +28,7 @@ export async function GET(req: NextRequest) {
       dates: SITE_CONFIG.dates,
       welcomeSection: SITE_CONFIG.welcomeSection,
       celebrationSection: SITE_CONFIG.celebrationSection,
+      specialMessages: SITE_CONFIG.specialMessages,
       timeline: SITE_CONFIG.timeline,
       gallery: SITE_CONFIG.gallery,
       loveLetter: SITE_CONFIG.loveLetter,

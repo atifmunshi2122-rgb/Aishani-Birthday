@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Volume2, VolumeX, Play, Pause, Sparkles } from "lucide-react";
+import { Volume2, VolumeX, Play, Pause, Sparkles, Mic } from "lucide-react";
 import { romanticAudio } from "@/lib/audio";
 import { SITE_CONFIG } from "@/config/content";
 
@@ -11,7 +11,18 @@ export default function MusicPlayer() {
   const [isMuted, setIsMuted] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [visualizerBars, setVisualizerBars] = useState<number[]>([40, 60, 30, 80, 50, 70, 45, 65]);
+  const [isVoicePlaying, setIsVoicePlaying] = useState(false);
+  const voiceAudioRef = useRef<HTMLAudioElement | null>(null);
   const animationRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (voiceAudioRef.current) {
+        voiceAudioRef.current.pause();
+        voiceAudioRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!romanticAudio) return;
@@ -50,8 +61,40 @@ export default function MusicPlayer() {
 
   const handleTogglePlay = async () => {
     if (!romanticAudio) return;
+    if (isVoicePlaying && voiceAudioRef.current) {
+      voiceAudioRef.current.pause();
+      setIsVoicePlaying(false);
+    }
     const nextState = romanticAudio.toggle(SITE_CONFIG.music.audioSrc);
     setIsPlaying(nextState);
+  };
+
+  const handleToggleVoiceNote = async () => {
+    const src = SITE_CONFIG.music.voiceNoteSrc;
+    if (!src) return;
+
+    if (isVoicePlaying && voiceAudioRef.current) {
+      voiceAudioRef.current.pause();
+      setIsVoicePlaying(false);
+      return;
+    }
+
+    if (isPlaying && romanticAudio) {
+      romanticAudio.pause();
+      setIsPlaying(false);
+    }
+
+    try {
+      if (!voiceAudioRef.current) {
+        voiceAudioRef.current = new Audio(src);
+        voiceAudioRef.current.addEventListener("ended", () => setIsVoicePlaying(false));
+      }
+      voiceAudioRef.current.volume = isMuted ? 0 : volume;
+      await voiceAudioRef.current.play();
+      setIsVoicePlaying(true);
+    } catch {
+      setIsVoicePlaying(false);
+    }
   };
 
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,7 +124,7 @@ export default function MusicPlayer() {
       {isExpanded && (
         <div
           role="region"
-          aria-label="Romantic Soundtrack Controls"
+          aria-label="Birthday Soundtrack Controls"
           className="sm:mr-1 flex flex-col gap-3 border border-[#C6A56A]/30 bg-[#15060E]/95 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.85)] backdrop-blur-2xl transition-all duration-300 w-72 max-w-[calc(100vw-2rem)]"
         >
           {/* Header */}
@@ -101,18 +144,18 @@ export default function MusicPlayer() {
             </button>
           </div>
 
-          {/* Animated Vinyl Record Graphic */}
+          {/* Animated Vinyl Record Graphic with Specular Sheen & Grooves */}
           <div className="flex items-center gap-3.5 py-1">
             <div
-              className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-black via-[#10090C] to-black p-1 shadow-lg border border-[#C6A56A]/40 ${
+              className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full vinyl-grooves p-1 shadow-[0_8px_20px_rgba(0,0,0,0.85)] border border-[#C6A56A]/45 ${
                 isPlaying ? "animate-spin-slow" : ""
               }`}
             >
               {/* Concentric Grooves */}
-              <div className="h-full w-full rounded-full border border-neutral-800 flex items-center justify-center">
-                <div className="h-10 w-10 rounded-full border border-neutral-700/60 flex items-center justify-center">
-                  {/* Gold Center Label */}
-                  <div className="h-5 w-5 rounded-full bg-gradient-to-br from-[#E2C974] to-[#C6A56A] flex items-center justify-center shadow-inner">
+              <div className="h-full w-full rounded-full border border-white/10 flex items-center justify-center">
+                <div className="h-10 w-10 rounded-full border border-[#C6A56A]/20 flex items-center justify-center">
+                  {/* Champagne & Rose Gold Center Label */}
+                  <div className="h-5 w-5 rounded-full bg-gradient-to-br from-[#F3E0AB] via-[#C6A56A] to-[#D5A1A9] flex items-center justify-center shadow-inner">
                     <div className="h-1.5 w-1.5 rounded-full bg-[#10090C]" />
                   </div>
                 </div>
@@ -166,8 +209,22 @@ export default function MusicPlayer() {
             </input>
           </div>
 
+          {/* Optional Owner Voice Note Control */}
+          {SITE_CONFIG.music.voiceNoteSrc && (
+            <button
+              type="button"
+              onClick={handleToggleVoiceNote}
+              className="flex w-full items-center justify-center gap-2 border border-[#C6A56A]/40 bg-[#210912] px-3 py-2 text-[11px] font-serif text-[#E5C78A] hover:border-[#E5C78A] hover:bg-[#461426] transition-colors cursor-pointer"
+            >
+              <Mic className="h-3.5 w-3.5" />
+              <span>
+                {isVoicePlaying ? "Pause Dada's Voice Note" : SITE_CONFIG.music.voiceNoteTitle || "Play Voice Note"}
+              </span>
+            </button>
+          )}
+
           <p className="text-[9px] text-center text-[#D5A1A9]/60 font-serif italic">
-            &ldquo;A melody tuned to the quiet harmony of you.&rdquo;
+            &ldquo;{SITE_CONFIG.music.subtitle}&rdquo;
           </p>
         </div>
       )}
@@ -177,7 +234,7 @@ export default function MusicPlayer() {
         <button
           onClick={handleTogglePlay}
           className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center border border-[#C6A56A] bg-[#210912] text-[#F4EDE1] shadow-lg transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C6A56A]"
-          aria-label={isPlaying ? "Pause music" : "Play romantic soundtrack"}
+          aria-label={isPlaying ? "Pause music" : "Play birthday soundtrack"}
         >
           {isPlaying ? (
             <Pause className="h-4 w-4 sm:h-5 sm:w-5 text-[#C6A56A]" />

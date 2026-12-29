@@ -30,11 +30,11 @@ export default function PavilionsSection() {
           </div>
 
           <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl font-normal tracking-tight text-[#F4EDE1]">
-            Two Interactive Worlds for Subhana
+            Two Interactive Worlds for Aishani
           </h2>
 
           <p className="mx-auto max-w-2xl text-xs sm:text-sm md:text-base font-serif italic text-[#D5A1A9]/80 leading-relaxed px-4">
-            &ldquo;Two unique interactive experiences created especially for your birthday — step inside to shoot Cupid&apos;s arrow at the beating heart, or open the festive love mailbox with balloons and confetti.&rdquo;
+            &ldquo;Two interactive experiences created especially for your birthday — shoot the golden arrow to bloom the blossom tree, or open the festive birthday mailbox with balloons and confetti.&rdquo;
           </p>
 
           <div className="mx-auto h-[1px] w-24 bg-gradient-to-r from-transparent via-[#C6A56A]/50 to-transparent" />
@@ -104,7 +104,7 @@ export default function PavilionsSection() {
                   PAVILION II · FESTIVE CELEBRATION
                 </span>
                 <span className="text-[10px] tracking-widest text-[#D5A1A9]/70 uppercase font-sans">
-                  LOVE MAILBOX
+                  BIRTHDAY MAILBOX
                 </span>
               </div>
 
@@ -119,20 +119,20 @@ export default function PavilionsSection() {
                     <Sparkles className="h-6 w-6 text-[#C6A56A]" />
                   </div>
                   <span className="font-serif text-sm sm:text-base text-[#F4EDE1] tracking-wide">
-                    Festive Birthday &amp; Kawaii Mailbox
+                    Festive Birthday Mailbox
                   </span>
                   <span className="text-[10px] font-sans tracking-widest text-[#D5A1A9]/80 uppercase">
-                    Balloons, Party Bunting &amp; Cat Letter
+                    Balloons, Party Bunting &amp; Birthday Note
                   </span>
                 </div>
               </div>
 
               <h3 className="font-serif text-2xl text-[#F4EDE1] font-normal pt-2">
-                Festive Celebration &amp; Love Mailbox
+                Festive Celebration &amp; Birthday Mailbox
               </h3>
 
               <p className="text-xs sm:text-sm text-[#F4EDE1]/80 font-sans leading-relaxed font-light">
-                A joyful birthday celebration featuring hanging bunting flags, bouncy typography, party hat, balloons, floating heart cursor trails, and an animated love letter with cute stickers.
+                A joyful birthday celebration featuring hanging bunting flags, bouncy typography, party hat, balloons, floating heart cursor trails, and an animated birthday letter with cute stickers.
               </p>
             </div>
 

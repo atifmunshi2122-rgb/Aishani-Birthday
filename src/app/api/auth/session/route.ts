@@ -9,5 +9,5 @@ export async function GET(req: NextRequest) {
   }
 
   const isValid = await verifySessionToken(token);
-  return NextResponse.json({ authenticated: isValid, user: isValid ? "Subhana" : null });
+  return NextResponse.json({ authenticated: isValid, user: isValid ? "Aishani" : null });
 }

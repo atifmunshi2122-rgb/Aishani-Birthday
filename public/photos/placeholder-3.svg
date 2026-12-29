@@ -31,13 +31,13 @@
   <!-- Blind Embossed Atelier Stamp -->
   <g transform="translate(400, 570)">
     <circle cx="0" cy="0" r="38" fill="#461426" stroke="url(#goldPlate3)" stroke-width="1.2"/>
-    <text x="0" y="7" font-family="'Cormorant Garamond', Georgia, serif" font-size="18" font-weight="bold" letter-spacing="2" fill="#F4EDE1" text-anchor="middle">T &amp; S</text>
+    <text x="0" y="7" font-family="'Cormorant Garamond', Georgia, serif" font-size="18" font-weight="bold" letter-spacing="2" fill="#F4EDE1" text-anchor="middle">A</text>
   </g>
 
   <!-- Plate Typography -->
-  <text x="400" y="700" font-family="'Cormorant Garamond', Georgia, serif" font-size="13" letter-spacing="6" fill="url(#goldPlate3)" text-anchor="middle">PLATE III · OUR ETERNAL MILESTONE</text>
+  <text x="400" y="700" font-family="'Cormorant Garamond', Georgia, serif" font-size="13" letter-spacing="6" fill="url(#goldPlate3)" text-anchor="middle">PLATE III · BIRTHDAY CELEBRATION</text>
   <line x1="320" y1="720" x2="480" y2="720" stroke="url(#goldPlate3)" stroke-width="0.6" opacity="0.5"/>
-  <text x="400" y="760" font-family="'Cormorant Garamond', Georgia, serif" font-size="28" font-weight="bold" letter-spacing="4" fill="#F4EDE1" text-anchor="middle">19 MAY 2026</text>
-  <text x="400" y="800" font-family="'Cormorant Garamond', Georgia, serif" font-size="20" font-style="italic" fill="#D5A1A9" text-anchor="middle">"The day our story became ours forever."</text>
+  <text x="400" y="760" font-family="'Cormorant Garamond', Georgia, serif" font-size="28" font-weight="bold" letter-spacing="4" fill="#F4EDE1" text-anchor="middle">29 DECEMBER 2026</text>
+  <text x="400" y="800" font-family="'Cormorant Garamond', Georgia, serif" font-size="20" font-style="italic" fill="#D5A1A9" text-anchor="middle">"Add your cherished memory or birthday wish here."</text>
   <text x="400" y="840" font-family="'Inter', sans-serif" font-size="10" letter-spacing="4" fill="url(#goldPlate3)" text-anchor="middle">SACRED MEMORY · ATELIER EDITION</text>
 </svg>

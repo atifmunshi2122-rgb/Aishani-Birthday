@@ -5,9 +5,9 @@ import { NextRequest } from "next/server";
 import { SITE_CONFIG } from "@/config/content";
 
 // Configuration & Secrets
-const SESSION_COOKIE_NAME = "subhana_auth_session";
+const SESSION_COOKIE_NAME = "aishani_auth_session";
 const SESSION_SECRET_STRING =
-  process.env.SESSION_SECRET || "subhana-tanvir-eternal-love-story-2026-key-secret-9847129";
+  process.env.SESSION_SECRET || "aishani-birthday-world-2026-key-secret-9847129";
 const SESSION_SECRET = new TextEncoder().encode(SESSION_SECRET_STRING);
 
 // Configured password or hash
@@ -126,7 +126,7 @@ export async function verifyPassword(providedPassword: string): Promise<boolean>
 // JWT Token Creation
 export async function createSessionToken(): Promise<string> {
   const token = await new SignJWT({
-    user: "Subhana",
+    user: "Aishani",
     role: "queen",
     issuedAt: Math.floor(Date.now() / 1000),
   })
@@ -142,7 +142,7 @@ export async function createSessionToken(): Promise<string> {
 export async function verifySessionToken(token: string): Promise<boolean> {
   try {
     const { payload } = await jwtVerify(token, SESSION_SECRET);
-    return payload.user === "Subhana";
+    return payload.user === "Aishani";
   } catch {
     return false;
   }
